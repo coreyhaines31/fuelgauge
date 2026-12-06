@@ -11,6 +11,8 @@ final class AccountChecks {
     // Per account, by `Account.id`.
     var codexResetCredits: [String: ResetCredits] = [:]
     var codexResetsCheckedAt: [String: Date] = [:]
+    private(set) var codexUsageCheckedAt: [String: Date] = [:]
+    private(set) var codexRefreshErrors: [String: String] = [:]
     private var codexResetsAttemptedAt: [String: Date] = [:]
     private(set) var checkingCodexResets: String?
     /// Claude's per-model allowances (Fable), from asking Claude Code. Missing until it answers.
@@ -45,6 +47,8 @@ final class AccountChecks {
         forgotten.insert(account.id)
         codexResetCredits[account.id] = nil
         codexResetsCheckedAt[account.id] = nil
+        codexUsageCheckedAt[account.id] = nil
+        codexRefreshErrors[account.id] = nil
         codexResetsAttemptedAt[account.id] = nil
         claudeUsage[account.id] = nil
         claudeUsageAttemptedAt[account.id] = nil
@@ -55,10 +59,17 @@ final class AccountChecks {
     /// Asks each Codex account's CLI for its reset credits every 5 minutes, one account at a time and at least a
     /// minute apart. `account` with `force` asks that one now.
     func refreshCodexResets(force: Bool, account chosen: Account?, accounts: [Account], tracked: Bool) {
-        guard UserDefaults.standard.bool(forKey: ResetPreferences.codexEnabled), tracked else {
+        guard tracked else {
             codexResetCredits = [:]
             codexResetsCheckedAt = [:]
+            codexUsageCheckedAt = [:]
+            codexRefreshErrors = [:]
             codexResetsAttemptedAt = [:]
+            return
+        }
+        guard force || UserDefaults.standard.bool(forKey: ResetPreferences.codexEnabled) else {
+            codexResetCredits = [:]
+            codexResetsCheckedAt = [:]
             return
         }
         guard checkingCodexResets == nil else { return }
@@ -77,14 +88,47 @@ final class AccountChecks {
         checkingCodexResets = account.id
         forgotten.remove(account.id)
         codexResetsAttemptedAt[account.id] = now
+        codexRefreshErrors[account.id] = nil
+        onChange?()
         Task {
-            let credits = await Task.detached(priority: .utility) { CodexResetReader(account: account).read() }.value
-            checkingCodexResets = nil
-            guard UserDefaults.standard.bool(forKey: ResetPreferences.codexEnabled),
-                  Tracking.isEnabled(.codex), !forgotten.contains(account.id) else { return }
-            codexResetCredits[account.id] = credits
-            codexResetsCheckedAt[account.id] = credits == nil ? nil : Date()
-            onChange?()
+            defer {
+                checkingCodexResets = nil
+                onChange?()
+            }
+            let result = await Task.detached(priority: .utility) {
+                CodexResetReader(account: account).readStatus(account: account.slug)
+            }.value
+            guard Tracking.isEnabled(.codex), !forgotten.contains(account.id) else { return }
+            switch result {
+            case .success(let status):
+                await recordCodexStatus(status, account: account)
+            case .failure(let failure):
+                codexRefreshErrors[account.id] = failure.message
+            }
+        }
+    }
+
+    private func recordCodexStatus(_ status: CodexAccountStatus, account: Account) async {
+        let store = store
+        do {
+            _ = try await Task.detached(priority: .utility) {
+                try store.append(status.readings, now: status.checkedAt)
+            }.value
+            guard Tracking.isEnabled(.codex), !forgotten.contains(account.id) else { return }
+            if let credits = status.resetCredits,
+               UserDefaults.standard.bool(forKey: ResetPreferences.codexEnabled) {
+                codexResetCredits[account.id] = credits
+                codexResetsCheckedAt[account.id] = status.checkedAt
+            }
+            if status.readings.isEmpty {
+                codexRefreshErrors[account.id] = "Codex didn't report current usage. Check OpenAI Usage."
+            } else {
+                codexUsageCheckedAt[account.id] = status.checkedAt
+                onUsage?()
+            }
+        } catch {
+            guard !forgotten.contains(account.id) else { return }
+            codexRefreshErrors[account.id] = "Couldn't save the update. Check disk space and try again."
         }
     }
 
