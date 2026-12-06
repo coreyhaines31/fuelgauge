@@ -241,6 +241,8 @@ final class UsageModel {
 
     func codexResetCredits(for account: Account) -> ResetCredits? { checks.codexResetCredits[account.id] }
     func codexResetsCheckedAt(for account: Account) -> Date? { checks.codexResetsCheckedAt[account.id] }
+    func codexUsageCheckedAt(for account: Account) -> Date? { checks.codexUsageCheckedAt[account.id] }
+    func codexRefreshError(for account: Account) -> String? { checks.codexRefreshErrors[account.id] }
     var checkingCodexResets: String? { checks.checkingCodexResets }
     func claudeUsage(for account: Account) -> ClaudeUsage? { checks.claudeUsage[account.id] }
     var checkingClaudeUsage: String? { checks.checkingClaudeUsage }
