@@ -9,7 +9,12 @@ public struct UsageLogScanner: Sendable {
 
         public init(provider: Provider, url: URL, account: String? = nil) {
             self.provider = provider
-            self.url = url
+            if let resolved = realpath(url.path, nil) {
+                defer { free(resolved) }
+                self.url = URL(filePath: String(cString: resolved))
+            } else {
+                self.url = url
+            }
             self.account = account
         }
 
