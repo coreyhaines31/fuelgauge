@@ -78,7 +78,7 @@ public struct CodexResetReader: Sendable {
             do {
                 return .success(try read(executable, deadline: deadline, account: account))
             } catch let error as Failure {
-                failure = error
+                if error != .unsupportedCLI || failure == .unsupportedCLI { failure = error }
             } catch {
                 failure = .unavailable
             }

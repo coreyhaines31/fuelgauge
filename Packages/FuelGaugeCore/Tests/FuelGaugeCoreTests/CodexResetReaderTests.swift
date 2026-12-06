@@ -93,6 +93,26 @@ struct CodexResetReaderTests {
         }
     }
 
+    @Test func oldFallbacksDoNotHideAnAccountError() throws {
+        try withServer(#"""
+        read -r initialize
+        printf '%s\n' '{"id":1,"result":{}}'
+        read -r initialized
+        read -r request
+        printf '%s\n' '{"id":2,"error":{"message":"not signed in"}}'
+        read -r finish
+        """#) { compatible in
+            try withServer("exit 2") { old in
+                let result = CodexResetReader(executables: [compatible, old], timeout: 3).readStatus()
+                guard case .failure(let failure) = result else {
+                    Issue.record("Expected an account error")
+                    return
+                }
+                #expect(failure == .unavailable)
+            }
+        }
+    }
+
     @Test func reportsWhyNoRefreshWasPossible() {
         guard case .failure(let failure) = CodexResetReader(executables: []).readStatus() else {
             Issue.record("Expected a missing CLI error")
