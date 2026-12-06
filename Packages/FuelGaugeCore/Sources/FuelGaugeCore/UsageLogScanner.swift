@@ -29,7 +29,7 @@ public struct UsageLogScanner: Sendable {
         }
     }
 
-    private struct FileState: Codable, Sendable {
+    struct FileState: Codable, Sendable {
         var identity: UInt64
         var modified: Date
         var size: UInt64
