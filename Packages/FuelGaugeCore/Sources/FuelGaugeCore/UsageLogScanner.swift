@@ -50,7 +50,7 @@ public struct UsageLogScanner: Sendable {
     /// Something changed since the cache was last written.
     private var dirty: Set<String> = []
     private var savedAt: Date?
-    /// Writing the cache re-encodes every tracked file, so changes are batched. A crash only costs a re-read.
+    /// Checkpoints are batched; interrupted updates are read again from the source logs.
     static let saveInterval: TimeInterval = 600
     public private(set) var warnings: [String] = []
 
