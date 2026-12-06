@@ -8,6 +8,8 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
+// Appended to failures the person can't fix, like a crash or output the server can't read.
+const hint = " If this looks like a bug in Fuel Gauge, report it with `submit_feedback`.";
 const ok = true;
 const fails = false;
 // [tool, arguments, should work, top-level key the answer must have]
@@ -27,18 +29,18 @@ const NO_READINGS =
   "Claude Code's limits only arrive through its status line: turn it on in Fuel Gauge's Settings > Tools.";
 // [fake mode, tool, arguments, should work, argv the CLI must get, exact answer]
 const fakeCalls = [
-  ["stale", "limits_status", {}, ok, "status --json", {
+  ["stale", "limits_status", {}, ok, "status --json then resets --json", {
     problem: false,
     limits: [{ tool: "codex", window: "weekly", verdict: "stale", forecast_basis: "recent" }],
     note: "Some limits have no reliable forecast. problem: false does not confirm they will last.",
   }],
-  ["schedule", "limits_status", {}, ok, "status --json", {
+  ["schedule", "limits_status", {}, ok, "status --json then resets --json", {
     problem: false,
     limits: [{ tool: "claude", window: "weekly", verdict: "makes_it", forecast_basis: "schedule",
       session_runs_out_at: "2026-10-29T22:40Z" }],
   }],
   [
-    "ok", "limits_status", {}, ok, "status --json",
+    "ok", "limits_status", {}, ok, "status --json then resets --json",
     {
       problem: false,
       limits: [{
@@ -48,7 +50,7 @@ const fakeCalls = [
     },
   ],
   [
-    "short", "limits_status", {}, ok, "status --json",
+    "short", "limits_status", {}, ok, "status --json then resets --json",
     {
       problem: true,
       limits: [{
@@ -57,7 +59,25 @@ const fakeCalls = [
       }],
     },
   ],
-  ["empty", "limits_status", {}, ok, "status --json", { problem: false, limits: [], note: NO_READINGS }],
+  ["empty", "limits_status", {}, ok, "status --json then resets --json", { problem: false, limits: [], note: NO_READINGS }],
+  [
+    "fable", "limits_status", {}, ok, "status --json then resets --json",
+    {
+      problem: false,
+      limits: [{ tool: "claude", window: "weekly", limit: "seven_day_model_fable", model: "Fable", verdict: "makes_it",
+        used_percent: 36 }],
+      claude_resets: {
+        source: "manual",
+        fable: { available: 3, usable: 3, expires_at: "2027-03-09T07:59Z", expires_soon: false,
+          explanation: "Refills Fable and gives back what Fable used this week" },
+        weekly: { available: 1, usable: 1, expires_soon: true, explanation: "Resets your whole week" },
+        recorded_at: "2026-11-17T17:00Z",
+        allowances: [{ model: "Fable", used_percent: 36, used_percent_of_weekly: 18, allowance_percent_of_weekly: 50,
+          resets_at: "2026-11-20T21:00Z", checked_at: "2026-11-17T17:10Z" }],
+        advice: { reset: "fable", title: "Fix: a Fable reset", text: "Using a Fable reset gives back 18% of your week." },
+      },
+    },
+  ],
   [
     "ok", "limits_history", {}, ok, "history --days 1 --json",
     {
@@ -79,12 +99,12 @@ const fakeCalls = [
     },
   ],
   ["empty", "limits_history", { days: 30 }, ok, "history --days 30 --json", { days: 30, limits: [], note: NO_READINGS }],
-  ["garbage", "limits_status", {}, fails, "status --json", "Couldn't read Fuel Gauge's forecast."],
-  ["garbage", "limits_history", {}, fails, "history --days 1 --json", "Couldn't read Fuel Gauge's history."],
+  ["garbage", "limits_status", {}, fails, "status --json", `Couldn't read Fuel Gauge's forecast.${hint}`],
+  ["garbage", "limits_history", {}, fails, "history --days 1 --json", `Couldn't read Fuel Gauge's history.${hint}`],
   ["stderr", "limits_status", {}, fails, "status --json", "fake stderr error"],
   ["stderr", "limits_history", { days: 3 }, fails, "history --days 3 --json", "fake stderr error"],
 ];
-const expectedTools = ["limits_history", "limits_status"];
+const expectedTools = ["limits_history", "limits_status", "submit_feedback"];
 const server = process.env.SERVER ?? new URL("../server/index.mjs", import.meta.url).pathname;
 const fakeCli = new URL("./fake-cli.sh", import.meta.url).pathname;
 const max = Number(process.env.SMOKE_CHARS ?? 600);

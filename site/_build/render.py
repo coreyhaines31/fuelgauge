@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from compare import COMPARES  # noqa: E402
 from guides import GUIDES  # noqa: E402
-from limits import LIMITS, VERIFIED  # noqa: E402
+from limits import CHECKED, LIMITS, VERIFIED  # noqa: E402
 from pages import CLI, COMPARISONS, PRIVACY  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -44,7 +44,18 @@ GITHUB_ICON = ('<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                '.21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>')
 CTAS = (f'<a class="btn" href="{DOWNLOAD}">{DOWNLOAD_ICON}Download for Mac</a>\n'
         f'        <a class="btn-quiet" href="{REPO}">{GITHUB_ICON}View source code</a>')
-FONTS = "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@300;600;700&display=swap"
+# Self-hosted Barlow from mac-app-kit site-kit/sections/fonts.html (files in /fonts/).
+FONTS = """  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-300.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: optional; src: url(/fonts/barlow-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: optional; src: url(/fonts/barlow-500.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: optional; src: url(/fonts/barlow-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 300; font-display: optional; src: url(/fonts/barlow-semi-condensed-300.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 600; font-display: optional; src: url(/fonts/barlow-semi-condensed-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 700; font-display: optional; src: url(/fonts/barlow-semi-condensed-700.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+  </style>"""
 
 # The Mac app family, cross-linked from every footer, in the family's order. Fuel Gauge is marked as this site.
 FAMILY = [
@@ -57,6 +68,7 @@ FAMILY = [
     ("On Hand", "https://onhandformac.com", "A clipboard manager for your Mac", "hand"),
     ("Coat Check", "https://coatcheckformac.com", "Reach the menu bar icons the notch hides", "coat"),
     ("Kill Cord", "https://killcord.app", "See your API spend before the bill does", "kill"),
+    ("Exhibit A", "https://exhibitaformac.com", "Mark up a screenshot in a few keystrokes", "exhibit"),
 ]
 
 COPY_SCRIPT = '''  <script>
@@ -113,9 +125,7 @@ def head(title, description, path):
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="{FONTS}">
+{FONTS}
   <link rel="stylesheet" href="/kit/brushed.css">
   <link rel="stylesheet" href="/kit/popover.css">
   <link rel="stylesheet" href="/site.css">
@@ -132,6 +142,7 @@ def nav():
       <a class="brand" href="/"><img src="/images/icon.svg" alt="" width="32" height="32"> Fuel Gauge</a>
       <nav>
         <a href="/#how">How it works</a>
+        <a class="keep" href="/demo">Live demo</a>
         <a href="/limits">Limits</a>
         <a href="/guides">Guides</a>
         <a href="/compare">Compare</a>
@@ -150,7 +161,7 @@ def footer_inner():
     compare += "".join(f'<a href="/{p["slug"]}">{esc(p["competitor"])} alternative</a>' for p in COMPARISONS)
     family = "".join(
         f'<li><a href="{url}"{' aria-current="page"' if key == "fuel" else f' title="{esc(desc)}"'}>'
-        f'<img src="/images/family/{key}.png" alt="" width="56" height="56">{esc(name)}</a></li>'
+        f'<img src="/images/family/{key}.webp" alt="" width="56" height="56">{esc(name)}</a></li>'
         for name, url, desc, key in FAMILY)
     return (f'    <div class="foot-links">\n      <div class="wrap">\n'
             f'        <nav class="footer-alts" aria-label="Limits"><a class="label" href="/limits">Limits</a>{limits}</nav>\n'
@@ -393,10 +404,10 @@ def render_hubs():
     limits_table = ('        <div class="table-card glass"><div class="table-scroll"><table class="compare">'
                     '<thead><tr><td></td><th scope="col">Limits</th><th scope="col">Resets</th></tr></thead>'
                     f'<tbody>{rows}</tbody></table></div></div>\n'
-                    f'        <p class="table-foot">Checked against each provider\'s own help pages on {VERIFIED}.</p>\n')
+                    f'        <p class="table-foot">Checked against each provider\'s own help pages: Claude plans on {CHECKED}, the rest on {VERIFIED}.</p>\n')
     render_hub("/limits", "Limits",
                "AI coding usage limits: Claude, Codex, Cursor, Copilot, Grok",
-               "How usage limits work on Claude Pro and Max, Claude Code, Codex, Cursor, Grok, and GitHub Copilot: the windows, when each resets, and how to check.",
+               "How usage limits work on Claude Pro, Max, and Ultra, Claude Code, Codex, Cursor, Grok, and GitHub Copilot: the windows, when each resets, and how to check.",
                "Usage limits, <em>plan by plan.</em>",
                "What each plan limits, when it resets, and how to see what you have left. Checked against the official help pages.",
                [(p["short"], p["card"], p["path"]) for p in LIMITS], limits_table)
@@ -419,6 +430,101 @@ def render_hubs():
                "How Fuel Gauge <em>compares.</em>",
                "Other good tools track AI coding usage. Here's what each does best, and where Fuel Gauge is different.",
                [(p["competitor"] + " alternative", p["card"], "/" + p["slug"]) for p in COMPARISONS])
+
+
+# Cursor's CUBE_2D_LIGHT mark (FuelGauge/Assets.xcassets/ToolMarks), drawn in the panel's ink like the others.
+CURSOR_MARK = ('<svg class="tmark tmark-cursor" viewBox="0 0 466.73 532.09" aria-hidden="true"><path fill="currentColor" '
+               'd="M457.43,125.94L244.42,2.96c-6.84-3.95-15.28-3.95-22.12,0L9.3,125.94c-5.75,3.32-9.3,9.46-9.3,16.11v247.99'
+               'c0,6.65,3.55,12.79,9.3,16.11l213.01,122.98c6.84,3.95,15.28,3.95,22.12,0l213.01-122.98c5.75-3.32,9.3-9.46,9.3-16.11'
+               'v-247.99c0-6.65-3.55-12.79-9.3-16.11h-.01ZM444.05,151.99l-205.63,356.16c-1.39,2.4-5.06,1.42-5.06-1.36v-233.21'
+               'c0-4.66-2.49-8.97-6.53-11.31L24.87,145.67c-2.4-1.39-1.42-5.06,1.36-5.06h411.26c5.84,0,9.49,6.33,6.57,11.39h-.01Z"/></svg>')
+
+
+def render_demo():
+    """/demo: the homepage's panel mockup, made interactive by demo.js on sample data. The static panel stays as
+    the no-script fallback, and the page reuses the homepage's SVG defs and tool marks so the two never drift."""
+    page = homepage()
+    defs = page[page.index('<body class="bx">\n') + len('<body class="bx">\n'):page.index('  <div class="nav">')]
+    mount = page[page.index("<!-- mockup:panel -->\n") + len("<!-- mockup:panel -->\n"):page.index("        <!-- /mockup:panel -->")]
+    marks = {
+        "claude": re.search(r'<svg class="tmark" .*?</svg>', mount, re.S).group(0),
+        "codex": re.search(r'<svg class="tmark tmark-openai".*?</svg>', mount, re.S).group(0),
+        "grok": re.search(r'<svg class="tmark tmark-grokbot".*?</svg>', mount, re.S).group(0),
+        "cursor": CURSOR_MARK,
+    }
+    pop_end = mount.rindex("</div>", 0, mount.rindex("</div>"))
+    mount = mount[:pop_end] + '</div><p class="demo-toast" data-demo-toast role="status" hidden></p>' + mount[pop_end:]
+    mount = (mount.replace('aria-label="The Fuel Gauge menu bar popover, with sample data"',
+                           'aria-label="The Fuel Gauge menu bar panel, interactive, with sample data"')
+             .replace('data-pop="fuel">', 'data-pop="fuel" data-demo-pop>', 1)
+             .replace('<div class="verdict">', '<div data-demo-body><div class="verdict">', 1)
+             .replace('<span class="lo">', '<span class="lo" data-demo-lo>', 1)
+             .replace('<span class="ls">', '<span class="ls" data-demo-ls>', 1)
+             .replace("Updated 9:41 AM", "Updated 1:20 PM", 1))
+    for hook in ("data-demo-pop", "data-demo-body", "data-demo-lo", "data-demo-ls", "data-demo-toast"):
+        assert hook in mount, f"/demo: the homepage panel mockup changed, so {hook} wasn't added"
+    templates = "".join(f'  <template id="mark-{k}">{v}</template>\n' for k, v in marks.items())
+    title = "Fuel Gauge live demo: try the menu bar panel"
+    description = ("Try Fuel Gauge in your browser: switch tools, change your pace, and see when your Claude Code, "
+                   "Codex, Grok Bot, and Cursor limits would run out.")
+    body = f'''{head(title, description, "/demo")}{defs}{templates}{nav()}  <main>
+    <div class="demo-hero" id="demo">
+      <div class="wrap demo-grid">
+        <div class="demo-intro">
+          <div class="badge"><i></i>Live demo · Sample data</div>
+          <h1>Try Fuel Gauge <em>in your browser.</em></h1>
+          <p class="lede">This is the menu bar panel, running on sample data. Pick a tool and a limit, then change your pace. Watch the forecast go from &ldquo;Makes it to reset&rdquo; to &ldquo;Runs out today at 3:40p.&rdquo;</p>
+        </div>
+        <div class="demo-controls glass">
+          <div class="ctl">
+            <span class="ctl-label" id="ctl-tool">Tool</span>
+            <div class="seg" role="group" aria-labelledby="ctl-tool" data-ctl="tool"></div>
+          </div>
+          <div class="ctl">
+            <span class="ctl-label" id="ctl-window">Limit</span>
+            <div class="seg" role="group" aria-labelledby="ctl-window" data-ctl="window"></div>
+            <p class="ctl-note" data-demo-note hidden></p>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label class="ctl-label" for="demo-pace">Your pace</label><output data-demo-pace for="demo-pace"></output></div>
+            <input type="range" id="demo-pace" min="0" max="30" step="0.1" value="16.3">
+            <div class="ctl-ends" aria-hidden="true"><span>Idle</span><span>Flat out</span></div>
+          </div>
+          <p class="demo-readout" data-demo-readout aria-live="polite"></p>
+          <button type="button" class="demo-reset" data-demo-reset>Reset the sample</button>
+        </div>
+        <div class="demo-panel">
+{mount}          <p class="demo-caption">A web demo with sample data. The app shows your real limits, read on your Mac.</p>
+        </div>
+        <div class="demo-ctas">
+          <div class="actions">
+            {CTAS}
+          </div>
+          <div class="copyline"><code id="brew-demo">{BREW}</code><button type="button" class="copy" data-copy="brew-demo">Copy</button></div>
+          <p class="fineprint">Free · macOS 14 Sonoma or later · Apple silicon and Intel · No account</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="lit">
+      <div class="wrap">
+        <div class="head center">
+          <h2>What you&#39;re looking at</h2>
+          <p>The same panel the app opens from the menu bar, with made-up numbers. The forecast math and the words match the app.</p>
+        </div>
+        <div class="points glass">
+          <div><h3>The verdict on top</h3><p>The limit closest to running out, in plain words, with the meter showing how much of it is left.</p></div>
+          <div><h3>Pace decides it</h3><p>Fuel Gauge measures how fast each limit climbed over the last hour, or the last day for weekly ones, and carries that pace to the reset.</p></div>
+          <div><h3>Your numbers stay on your Mac</h3><p>The app reads what Claude Code, Codex, and Grok Bot already save on your Mac. Cursor is opt-in. Zero telemetry.</p></div>
+        </div>
+      </div>
+    </section>
+{cta("Now see your own limits.")}  </main>
+{footer()}{COPY_SCRIPT}  <script src="/demo.js" defer></script>
+</body>
+</html>
+'''
+    write("/demo", [("Live demo", "/demo")], body)
 
 
 def render_privacy():
@@ -450,7 +556,7 @@ def last_modified(path):
 
 
 def render_sitemap():
-    paths = (["/", "/limits"] + [p["path"] for p in LIMITS] + ["/guides"] + [p["path"] for p in GUIDES]
+    paths = (["/", "/demo", "/limits"] + [p["path"] for p in LIMITS] + ["/guides"] + [p["path"] for p in GUIDES]
              + ["/compare"] + [p["path"] for p in COMPARES]
              + ["/alternatives"] + [f"/{p['slug']}" for p in COMPARISONS] + [CLI["path"], PRIVACY["path"]])
     urls = "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{last_modified(p)}</lastmod></url>\n" for p in paths)
@@ -470,6 +576,7 @@ def render_llms():
 
 - Install: `{BREW}`, or download {DOWNLOAD}
 - Source: {REPO} (FSL-1.1-MIT)
+- Live demo: {SITE}/demo is an interactive web copy of the menu bar panel on sample data. Switch tools, change the pace, and see the forecast change. No install needed.
 - Limits tracked: Claude Code 5-hour and weekly, Codex, Grok Bot weekly, and Cursor (opt-in: asks cursor.com with the Cursor app's sign-in). Choose which in Settings › Tools.
 - How it forecasts: readings come from Claude Code's status line (every time Claude Code replies), Codex's session logs (`~/.codex/sessions`), and Grok Bot's local usage cache. Pace is the climb over the last hour for 5-hour windows and the last day for weekly ones. It waits for 10 minutes of readings on a 5-hour limit and 3 hours on a weekly one, and shows a range, not an exact minute. It's an estimate from recent pace, not a promise.
 - Command line: `fuelgauge status` prints the verdict for each limit and exits with code 2 when a limit is forecast to run out before it resets. `fuelgauge status --json` has the details. `fuelgauge history` shows the readings. `fuelgauge install-statusline` adds the forecast under Claude Code's prompt (keeping any existing status line and backing up settings.json), and `fuelgauge uninstall-statusline` removes it.
@@ -477,7 +584,7 @@ def render_llms():
 - Install prompt for a coding agent: "{INSTALL_PROMPT}"
 - Line for CLAUDE.md or AGENTS.md: "{AGENT_RULE}"
 - Uninstall: run `fuelgauge uninstall-statusline` first, then `brew uninstall --cask fuelgauge`.
-- Privacy: no browser cookies, no Full Disk Access, zero telemetry. Network requests include update checks, Codex reset checks through the installed CLI (on by default, with an opt-out), and optional Cursor usage. Details: {SITE}/privacy
+- Privacy: no browser cookies, no Full Disk Access, zero telemetry. Network requests include update checks, Codex reset checks through the installed Codex CLI and Claude Fable allowance checks through the installed Claude Code (both on by default, with an opt-out), and optional Cursor usage. Details: {SITE}/privacy
 
 ## Plan limits, explained
 
@@ -524,10 +631,11 @@ if __name__ == "__main__":
     render_page(cli, [("For agents", CLI["path"])])
     render_hubs()
     render_privacy()
+    render_demo()
     render_homepage()
     render_sitemap()
     render_llms()
     check()
     print(f"rendered {len(LIMITS)} limits, {len(GUIDES)} guides, {len(COMPARES)} plan comparisons, "
-          f"{len(COMPARISONS)} alternatives, /cli, 4 hubs, privacy, "
+          f"{len(COMPARISONS)} alternatives, /cli, 4 hubs, privacy, /demo, "
           "homepage nav/footer/schema, sitemap, llms.txt")

@@ -44,7 +44,39 @@ public struct Forecast: Sendable, Equatable {
     public var scheduleProfile: ScheduleProfile?
     public var scheduleStatus: ScheduleStatus = .collecting
 
-    public var windowName: String { WindowName.of(windowMinutes: windowMinutes) }
+    /// The account's name when its tool has several accounts; nil otherwise, so one account reads as before.
+    /// Set by whoever loads the account list (`AccountList.label(_:)`).
+    public var accountName: String?
+
+    /// "Claude Code", or "Claude Code · Work" when the tool has several accounts. For labels.
+    public var sourceLabel: String {
+        accountName.map { "\(key.provider.name) · \($0)" } ?? key.provider.name
+    }
+
+    /// "Claude Code", or "Work's Claude Code". For the start of a sentence.
+    public var owner: String {
+        accountName.map { "\($0)'s \(key.provider.name)" } ?? key.provider.name
+    }
+
+    /// "Claude Code's weekly limit", or "Work's Claude Code weekly limit".
+    public var limitPhrase: String {
+        accountName.map { "\($0)'s \(key.provider.name) \(windowPhrase) limit" }
+            ?? "\(key.provider.name)'s \(windowPhrase) limit"
+    }
+
+    /// "Weekly", or "Fable weekly" for a limit on one model.
+    public var windowName: String {
+        let window = WindowName.of(windowMinutes: windowMinutes)
+        return modelName.map { "\($0) \(window.lowercased())" } ?? window
+    }
+
+    /// For mid-sentence use: "weekly", or "Fable weekly", keeping the model's capital.
+    public var windowPhrase: String {
+        modelName.map { _ in windowName } ?? windowName.lowercased()
+    }
+
+    /// The model a limit is scoped to, like "Fable"; nil for the plan-wide limits.
+    public var modelName: String? { ModelLimit.modelName(of: key.limit) }
 
     /// Running out before reset, or already out: what alerts and the menu bar color care about.
     public var isShort: Bool {
@@ -69,7 +101,7 @@ public enum ForecastEngine {
     /// One forecast per limit in `readings`, in a stable order.
     public static func forecasts(from readings: [Reading], now: Date = Date(), method: Method = .adaptive,
                                  calendar: Calendar = .current) -> [Forecast] {
-        Dictionary(grouping: readings, by: \.key)
+        Dictionary(grouping: CursorReader.currentLimit(readings), by: \.key)
             .compactMap { forecast(for: $0.value, now: now, method: method, calendar: calendar) }
             .sorted { $0.key < $1.key }
     }
