@@ -41,7 +41,7 @@ for forecast in ForecastEngine.forecasts(from: codexReadings + GrokBotReader().r
 
 if CommandLine.arguments.contains("--cursor") {
     for reading in await CursorReader().read() {
-        print("Cursor: \(reading.usedPercent)% of the monthly plan, resets \(reading.resetsAt)")
+        print("Cursor: \(reading.usedPercent)% of the \(reading.limit) plan, resets \(reading.resetsAt)")
     }
 }
 
@@ -51,5 +51,19 @@ if CommandLine.arguments.contains("--resets") {
         if let expiry = credits.nextExpiration { print("  Next expiration: \(expiry)") }
     } else {
         print("Codex reset availability unknown")
+    }
+}
+
+if CommandLine.arguments.contains("--claude-usage") {
+    let start = Date()
+    if let usage = ClaudeUsageReader().read() {
+        print("Claude usage in \(String(format: "%.1f", Date().timeIntervalSince(start)))s")
+        for model in usage.models {
+            let share = model.usedPercentOfWeekly.map { ", \($0)% of the week" } ?? ""
+            print("  \(model.name): \(model.usedPercent)% used\(share), resets \(model.resetsAt)")
+        }
+        if usage.models.isEmpty { print("  No per-model allowances") }
+    } else {
+        print("Claude usage unavailable")
     }
 }

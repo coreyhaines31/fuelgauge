@@ -8,10 +8,53 @@ import SwiftUI
 ///     --demo                    sample readings in a temporary folder; live readers off
 ///     --snapshot <file.png>     draw the panel to a PNG and quit (needs no Screen Recording)
 ///     --dark                    dark appearance
+///     --accounts                a second Claude Code account ("Work"), and a Codex folder to add
+///     --limit-reached           Grok Bot's weekly limit used up, for the longest verdict
+///     --panel-height <points>   the room below the menu bar the panel gets, to check it fits
 @MainActor
 enum DemoMode {
     nonisolated static let isOn = CommandLine.arguments.contains("--demo")
     nonisolated static let folder = FileManager.default.temporaryDirectory.appending(path: "FuelGaugeDemo")
+    nonisolated static let showsAccounts = CommandLine.arguments.contains("--accounts")
+    /// A made-up home folder for the account folders, so pictures never show a real sign-in.
+    nonisolated static let home = folder.appending(path: "home")
+
+    /// The demo's accounts, never saved: Claude Code's default account and "Work", and Codex's default.
+    static var accounts: AccountList {
+        var list = AccountList([.defaultAccount(.claude, environment: [:], home: home),
+                                .defaultAccount(.codex, environment: [:], home: home)])
+        if showsAccounts { list.add(workAccount) }
+        return list
+    }
+
+    static var workAccount: Account {
+        Account.make(.claude, folder: home.appending(path: ".claude-work").path, home: home)
+    }
+
+    /// Account folders with who's signed in, plus a Codex folder that isn't tracked yet.
+    private static func prepareHome() {
+        let folders: [(String, [String: Any])] = [
+            (".claude", [:]),
+            (".claude-work", ["oauthAccount": ["emailAddress": "sam@acme.example", "organizationName": "Acme",
+                                               "planDisplayName": "Team"]]),
+            (".codex", [:]),
+            (".codex-client", [:])
+        ]
+        for (name, config) in folders {
+            let url = home.appending(path: name)
+            try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            let file = name.hasPrefix(".codex") ? "auth.json" : ".claude.json"
+            try? JSONSerialization.data(withJSONObject: config).write(to: url.appending(path: file))
+        }
+        let main = ["oauthAccount": ["emailAddress": "sam@example.com", "planDisplayName": "Max"]]
+        try? JSONSerialization.data(withJSONObject: main).write(to: home.appending(path: ".claude.json"))
+    }
+
+    static var panelHeight: CGFloat? {
+        guard let index = CommandLine.arguments.firstIndex(of: "--panel-height"),
+              index + 1 < CommandLine.arguments.count else { return nil }
+        return Double(CommandLine.arguments[index + 1]).map { CGFloat($0) }
+    }
 
     static var snapshotURL: URL? {
         guard let index = CommandLine.arguments.firstIndex(of: "--snapshot"),
@@ -66,9 +109,23 @@ enum DemoMode {
         readings += series(.codex, "codex-10080", minutes: 10080, resetsIn: 51, [
             (60 * 40, 2), (60 * 30, 4), (60 * 20, 6), (60 * 10, 8), (60 * 2, 9), (5, 9)
         ])
+        let grokNow: Double = CommandLine.arguments.contains("--limit-reached") ? 100 : 89
         readings += series(.grokBot, "weekly", minutes: 10080, resetsIn: 35, [
-            (60 * 20, 72), (60 * 14, 78), (60 * 8, 84), (60 * 2, 89)
+            (60 * 20, 72), (60 * 14, 78), (60 * 8, 84), (60 * 2, grokNow)
         ])
+        if showsAccounts {
+            prepareHome()
+            let work = workAccount.slug
+            readings += series(.claude, "five_hour", minutes: 300, resetsIn: 1.4, [
+                (180, 10), (120, 18), (60, 24), (20, 27), (2, 28)
+            ]).map { var reading = $0; reading.account = work; return reading }
+            readings += series(.claude, "seven_day", minutes: 10080, resetsIn: 30, [
+                (60 * 48, 40), (60 * 36, 51), (60 * 24, 60), (60 * 12, 68), (60 * 4, 73), (2, 75)
+            ]).map { var reading = $0; reading.account = work; return reading }
+            readings += series(.claude, ModelLimit.limit(forModel: "Fable"), minutes: 10080, resetsIn: 64, [
+                (60 * 30, 8), (60 * 12, 14), (60, 19)
+            ])
+        }
         if CommandLine.arguments.contains("--forecast-demo") { readings = ForecastDemo.readings(now: now) }
         try? store.append(readings, now: now)
         NSApp.appearance = NSAppearance(named: CommandLine.arguments.contains("--dark") ? .darkAqua : .aqua)
@@ -129,7 +186,8 @@ enum DemoMode {
             let paneURL = url.deletingPathExtension().appendingPathExtension("\(name).png")
             render(pane.frame(width: SettingsWindow.paneWidth), to: paneURL)
         }
-        let view = PanelView(model: model, openSettings: {}, checkForUpdates: {})
+        let view = PanelView(model: model, space: PanelSpace(availableHeight: panelHeight), openSettings: {},
+                             checkForUpdates: {})
         render(view, to: url) {
             saveGlyphs(next: url)
             NSApp.terminate(nil)
