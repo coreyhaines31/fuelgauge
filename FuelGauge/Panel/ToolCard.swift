@@ -39,7 +39,7 @@ struct ToolCard: View {
                     Notice("Couldn't refresh Codex", message: error)
                 }
                 if let checked = model.codexUsageCheckedAt(for: account) {
-                    Text("Usage checked \(checked.formatted(date: .omitted, time: .shortened))")
+                    Text("Usage checked \(checked.formatted(date: .omitted, time: .standard))")
                         .font(PanelFont.body(10.5))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 14)
