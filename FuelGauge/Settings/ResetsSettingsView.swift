@@ -1,7 +1,7 @@
 import FuelGaugeCore
 import SwiftUI
 
-/// Reset tracking, per account: Codex's reset credits, Claude's Fable allowance, and Claude's resets recorded
+/// Account checks and resets: Codex's usage and reset credits, Claude's Fable allowance, and recorded resets
 /// by hand.
 struct ResetsSettingsView: View {
     let model: UsageModel
@@ -33,8 +33,8 @@ struct ResetsSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Track Codex reset credits", isOn: $codexEnabled)
-                    .onChange(of: codexEnabled) { model.refreshCodexResets(force: true) }
+                Toggle("Check Codex usage and resets automatically", isOn: $codexEnabled)
+                    .onChange(of: codexEnabled) { _, enabled in model.refreshCodexResets(force: enabled) }
                 if codexEnabled {
                     ForEach(model.accounts(for: .codex)) { account in
                         LabeledContent(label(account, fallback: "Reset credits")) {
@@ -52,9 +52,9 @@ struct ResetsSettingsView: View {
             } header: {
                 Text("Codex")
             } footer: {
-                Text("On by default when tracking Codex. Every 5 minutes, Fuel Gauge asks the installed CLI using "
-                    + "each account's existing sign-in for its reset credits. This contacts OpenAI. "
-                    + "Redeem resets in Codex /usage.")
+                Text("Checks account usage and available reset credits every 5 minutes through the installed "
+                    + "Codex CLI. Accounts take turns. This contacts OpenAI. Turn it off for manual checks only. "
+                    + "Fuel Gauge never redeems a reset.")
             }
             Section {
                 Toggle("Read the Fable allowance from Claude Code", isOn: $claudeUsageEnabled)

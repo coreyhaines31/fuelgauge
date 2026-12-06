@@ -40,9 +40,9 @@ struct GeneralSettingsView: View {
                     Button("Check Now") { updater.checkForUpdates() }
                 }
             } footer: {
-                Text("Fuel Gauge goes online to check for updates, to count Codex resets through your Codex CLI "
-                    + "and read Claude's Fable allowance through Claude Code (Settings › Resets), and for Cursor "
-                    + "if you turn it on. Your usage never leaves your Mac.")
+                Text("Fuel Gauge goes online to check for updates, to read Codex usage and resets through your "
+                    + "Codex CLI and Claude's Fable allowance through Claude Code (Settings › Resets), and for "
+                    + "Cursor if you turn it on. Local usage history stays on your Mac.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

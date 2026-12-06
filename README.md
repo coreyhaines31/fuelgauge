@@ -43,7 +43,7 @@ It's free, the source is on GitHub, and your usage never leaves your Mac.
 - **Shows up inside Claude Code.** A strip under the prompt: `⛽ 5h 55% out ~12:05p · wk 41% ok`. If you already have a status line, it stays, with the forecast under it.
 - **Warns you once.** Two fresh readings must confirm that a limit will run out at least 30 minutes before it resets. Optional alerts at 50%, 80%, and 95% used remain based on observed usage.
 - **Works from Terminal.** The [`fuelgauge` command](#command-line) prints the forecast and exits with code 2 when a limit will run out, so an agent can check before starting a long task.
-- **Reads only what's already on your Mac.** No sign-in, no browser cookies, no Full Disk Access, no keychain, no telemetry. It goes online only to check for updates, to track Codex reset credits through your installed Codex CLI and read Claude's Fable allowance through your installed Claude Code (both on by default, off in Settings › Resets), and for Cursor if you turn it on.
+- **Keeps local history private.** No sign-in, no browser cookies, no Full Disk Access, no keychain, no telemetry. It goes online only to check for updates, to check Codex account usage and reset credits through your installed Codex CLI and read Claude's Fable allowance through your installed Claude Code (both on by default, off in Settings › Resets), and for Cursor if you turn it on.
 
 ## Install
 
@@ -154,12 +154,12 @@ Screenshots: [previous panel](.github/images/contrast-light.png),
 
 ## Privacy
 
-Fuel Gauge reads local data: Claude Code's status line JSON and session logs, Codex's session logs, and Grok Bot's usage cache. It saves readings (tool, limit, percent, reset time) in `~/Library/Application Support/Fuel Gauge/Readings` for about two months. Local usage metadata (timestamps, model names, token counts, session identifiers, and project paths) is cached alongside them in `usage-history-v1.json`, with about 61 days of usage events. Prompt and response text are not saved in that cache. Live prediction records are stored locally in `forecast-history-v1.json` for up to 60 days (10,000 records), containing quota readings, forecast metadata, and observed outcomes. It never signs in to anything, reads browser cookies, or asks for Full Disk Access, and it sends no telemetry. Your usage never leaves your Mac.
+Fuel Gauge reads local data: Claude Code's status line JSON and session logs, Codex's session logs, and Grok Bot's usage cache. It saves readings (tool, limit, percent, reset time) in `~/Library/Application Support/Fuel Gauge/Readings` for about two months. Local usage metadata (timestamps, model names, token counts, session identifiers, and project paths) is cached alongside them in per-session files under `usage-history-v1.json.files`, with about 61 days of usage events. The earlier `usage-history-v1.json` cache is imported on upgrade. Prompt and response text are not saved in that cache. Live prediction records are stored locally in `forecast-history-v1.json` for up to 60 days (10,000 records), containing quota readings, forecast metadata, and observed outcomes. It never signs in to anything, reads browser cookies, or asks for Full Disk Access, and it sends no telemetry. Your usage never leaves your Mac.
 
 It goes online for four things:
 
 - **Update checks**: Sparkle checks this repo's releases (off in Settings › General).
-- **Codex resets**: on by default, every 5 minutes it runs your installed Codex CLI (`codex app-server`), which asks OpenAI for your reset credits. Turn it off in Settings › Resets.
+- **Codex usage and resets**: on by default, every 5 minutes it runs a compatible installed Codex CLI (`codex app-server`), which asks OpenAI for current account limits and reset credits. Turn automatic checks off in Settings › Resets. **Refresh usage** still checks once when requested; **OpenAI Usage** opens your usage dashboard.
 - **Claude's Fable allowance**: on by default, once an hour it runs your installed Claude Code CLI (`claude -p` with its `get_usage` request), which asks Anthropic for your plan usage. It sends no prompt, so it uses no tokens, and runs with your hooks, MCP servers, settings, and tools off. Fuel Gauge does not read or store Claude's credentials. Turn it off in Settings › Resets.
 - **Cursor**: only if you turn it on, every 10 minutes it asks cursor.com for your Cursor usage, using the sign-in the Cursor app stores.
 
@@ -188,10 +188,11 @@ Without Homebrew, drag **Fuel Gauge** from Applications to the Trash, and trash 
 
 Open **Settings › Resets** to track resets you can redeem when you need more usage.
 
-- **Codex:** Reset tracking is on by default when Codex is tracked. Fuel Gauge asks your installed, signed-in Codex CLI
-  for the available count every five minutes and shows the next known expiration. You can refresh it
-  immediately after redeeming a reset in Codex's `/usage` menu. Missing data is shown as unknown, not zero.
-  Turn it off in Settings › Resets; an explicit opt-out is preserved across updates.
+- **Codex:** Automatic account checks are on by default when Codex is tracked. Fuel Gauge asks a compatible installed,
+  signed-in Codex CLI for current limits and reset credits every five minutes. **Refresh usage** updates both immediately,
+  even with automatic checks off, and shows when usage was checked. Failed checks keep earlier readings and explain
+  what went wrong. **OpenAI Usage** opens the account usage dashboard. Missing reset data is unknown, not zero.
+  Turn automatic checks off in Settings › Resets; an explicit opt-out is preserved across updates.
 - **Claude:** Claude has two kinds of limit reset. A **Fable reset** refills your Fable allowance and
   gives back what Fable used this week; a **weekly reset** resets your whole week. Open Claude Usage from
   the card, then save each count and its expiration in Settings › Resets. Claude doesn't share this
@@ -204,7 +205,7 @@ Open **Settings › Resets** to track resets you can redeem when you need more u
 - **Grok Bot:** No saved-reset balance is currently tracked. Its documented additional usage credits
   are distinct from redeemable resets.
 
-Fuel Gauge never redeems a reset. Codex reset tracking is on by default and contacts OpenAI
+Fuel Gauge never redeems a reset. Codex account checks are on by default and contact OpenAI
 through the Codex CLI using its existing sign-in. Reading the Fable allowance is on by default and
 contacts Anthropic through Claude Code using its existing sign-in. Fuel Gauge does not read or store
 Codex or Claude credentials.
