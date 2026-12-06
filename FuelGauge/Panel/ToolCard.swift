@@ -34,12 +34,30 @@ struct ToolCard: View {
             if let model, let account {
                 ResetCreditRow(account: account, model: model, now: now, openSettings: openSettings)
             }
+            if let model, let account, provider == .codex {
+                if let error = model.codexRefreshError(for: account) {
+                    Notice("Couldn't refresh Codex", message: error)
+                }
+                if let checked = model.codexUsageCheckedAt(for: account) {
+                    Text("Usage checked \(checked.formatted(date: .omitted, time: .shortened))")
+                        .font(PanelFont.body(10.5))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 4)
+                }
+            }
             if model != nil, provider == .claude || provider == .codex {
                 LinkBar {
                     Button("Details ›", action: openUsage)
                     if provider == .claude {
                         Link("Check resets in Claude Usage ↗",
                              destination: URL(string: "https://claude.ai/settings/usage")!)
+                    } else if provider == .codex, let model, let account {
+                        Button(model.checkingCodexResets == account.id ? "Refreshing…" : "Refresh usage") {
+                            model.refreshCodexResets(force: true, account: account)
+                        }
+                        .disabled(model.checkingCodexResets != nil)
+                        Link("OpenAI Usage ↗", destination: URL(string: "https://chatgpt.com/codex/settings/usage")!)
                     }
                 }
                 .padding(.bottom, 4)

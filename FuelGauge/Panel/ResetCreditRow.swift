@@ -42,13 +42,7 @@ struct ResetCreditRow: View {
     @ViewBuilder private var codex: some View {
         if codexEnabled || model.codexResetCredits(for: account) != nil {
             Row("↺ " + (model.codexResetCredits(for: account)?.summary(now: now) ?? "Reset availability unknown"),
-                subtitle: codexLines.isEmpty ? nil : codexLines.joined(separator: "\n")) {
-                Button(model.checkingCodexResets == account.id ? "Checking…" : "Refresh") {
-                    model.refreshCodexResets(force: true, account: account)
-                }
-                .buttonStyle(.panelCompact)
-                .disabled(model.checkingCodexResets != nil)
-            }
+                subtitle: codexLines.isEmpty ? nil : codexLines.joined(separator: "\n"))
             .subtitleLineLimit(nil)
         } else {
             Button("Set up reset tracking…", action: openSettings)
