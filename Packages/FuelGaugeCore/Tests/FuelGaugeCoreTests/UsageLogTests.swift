@@ -154,4 +154,28 @@ struct UsageLogTests {
         _ = scanner.scan(enabled: [.codex], now: now.addingTimeInterval(3_660 + UsageLogScanner.saveInterval))
         #expect(FileManager.default.fileExists(atPath: saved.path))
     }
+
+    @Test func oversizedRecordsDoNotBlockLaterUsageAndTheirWarningSurvivesRestart() throws {
+        let folder = temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "large.jsonl")
+        try Data().write(to: file)
+        let writer = try FileHandle(forWritingTo: file)
+        let block = Data(repeating: 65, count: 1 << 20)
+        for _ in 0..<9 { try writer.write(contentsOf: block) }
+        try writer.write(contentsOf: Data([10]) + codex(input: 100, output: 10) + Data([10]))
+        try writer.close()
+        let roots = [UsageLogScanner.Root(provider: .codex, url: folder)]
+        let cache = folder.appending(path: "cache.json")
+        let now = try Date("2026-10-30T14:00:00Z", strategy: .iso8601)
+        var scanner = UsageLogScanner(roots: roots, cacheURL: cache)
+        #expect(UsageSummary(scanner.scan(enabled: [.codex], now: now)).tokens.total == 110)
+        #expect(scanner.warnings.count == 1)
+        try FileManager.default.removeItem(at: file)
+        scanner = UsageLogScanner(roots: roots, cacheURL: cache)
+        #expect(UsageSummary(scanner.scan(enabled: [.codex], now: now)).tokens.total == 110)
+        #expect(scanner.warnings.count == 1)
+        _ = scanner.scan(enabled: [], now: now)
+        #expect(scanner.warnings.isEmpty)
+    }
 }

@@ -41,6 +41,7 @@ public struct UsageLogScanner: Sendable {
         var offset: UInt64 = 0
         var parser: UsageLogParser
         var events: [String: UsageEvent] = [:]
+        var oversizedRecordAt: Date?
     }
 
     private var files: [String: FileState] = [:]
@@ -87,13 +88,20 @@ public struct UsageLogScanner: Sendable {
         }
         let cutoff = Calendar.current.date(byAdding: .day, value: -61, to: now)!
         for root in roots where enabled.contains(root.provider) {
-            scan(root, cutoff: cutoff)
+            scan(root, cutoff: cutoff, now: now)
         }
         for path in Array(files.keys) {
             guard files[path]?.events.values.contains(where: { $0.at < cutoff }) == true else { continue }
             let recent = files[path]?.events.filter { $0.value.at >= cutoff } ?? [:]
             files[path]?.events = recent
             dirty.insert(path)
+        }
+        if files.contains(where: { path, state in
+            state.oversizedRecordAt.map { $0 >= cutoff } == true && roots.contains {
+                enabled.contains($0.provider) && path.hasPrefix($0.url.path + "/")
+            }
+        }) {
+            warnings.append("Some unusually large history records were skipped. Usage may be incomplete.")
         }
         if let cacheURL, !dirty.isEmpty, savedAt.map({ now.timeIntervalSince($0) >= Self.saveInterval }) ?? true {
             do {
@@ -107,7 +115,7 @@ public struct UsageLogScanner: Sendable {
         })
     }
 
-    private mutating func scan(_ root: Root, cutoff: Date) {
+    private mutating func scan(_ root: Root, cutoff: Date, now: Date) {
         guard FileManager.default.fileExists(atPath: root.url.path) else { return }
         var discoveryFailed = false
         let enumerator = FileManager.default.enumerator(
@@ -119,7 +127,7 @@ public struct UsageLogScanner: Sendable {
             return
         }
         for case let url as URL in enumerator where url.pathExtension == "jsonl" {
-            do { try scanFile(url, root: root, cutoff: cutoff) } catch {
+            do { try scanFile(url, root: root, cutoff: cutoff, now: now) } catch {
                 warnings.append("Some \(root.provider.name) history could not be read. Showing saved usage.")
             }
         }
@@ -127,7 +135,7 @@ public struct UsageLogScanner: Sendable {
         warnings = Array(Set(warnings)).sorted()
     }
 
-    private mutating func scanFile(_ url: URL, root: Root, cutoff: Date) throws {
+    private mutating func scanFile(_ url: URL, root: Root, cutoff: Date, now: Date) throws {
         let provider = root.provider
         let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
         guard attributes[.type] as? FileAttributeType == .typeRegular,
@@ -142,25 +150,17 @@ public struct UsageLogScanner: Sendable {
                               parser: UsageLogParser(session: url.lastPathComponent))
         }
         guard size != state.size || modified != state.modified else { return }
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        try handle.seek(toOffset: state.offset)
-        var pending = Data()
-        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
-            pending.append(chunk)
-            guard let newline = pending.lastIndex(of: 0x0A) else { continue }
-            let complete = pending[...newline]
-            state.offset += UInt64(complete.count)
-            for line in complete.split(separator: 0x0A) where Self.isUsageLine(line, provider: provider) {
-                if var event = autoreleasepool(invoking: { state.parser.parse(Data(line), provider: provider) }),
-                   event.at >= cutoff {
-                    event.account = root.account
-                    if let prior = state.events[event.id], prior.tokens.total > event.tokens.total { continue }
-                    state.events[event.id] = event
-                }
+        let result = try JSONLineReader.read(url, from: state.offset) { line in
+            guard Self.isUsageLine(line, provider: provider) else { return }
+            if var event = autoreleasepool(invoking: { state.parser.parse(line, provider: provider) }),
+               event.at >= cutoff {
+                event.account = root.account
+                if let prior = state.events[event.id], prior.tokens.total > event.tokens.total { return }
+                state.events[event.id] = event
             }
-            pending = Data(pending[pending.index(after: newline)...])
         }
+        state.offset = result.offset
+        if result.skipped > 0 { state.oversizedRecordAt = now }
         state.modified = modified
         state.size = size
         files[url.path] = state
