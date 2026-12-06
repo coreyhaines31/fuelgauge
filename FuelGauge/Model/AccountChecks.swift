@@ -2,7 +2,7 @@ import Foundation
 import FuelGaugeCore
 import Observation
 
-/// The checks that ask a tool's CLI about an account: Codex's reset credits every 5 minutes and Claude's Fable
+/// The checks that ask a tool's CLI about an account: Codex usage and resets every 5 minutes and Claude's Fable
 /// allowance every hour. Each account is asked as itself, one account at a time, with automatic checks spaced
 /// apart, so several accounts never stack their processes.
 @MainActor
@@ -26,7 +26,7 @@ final class AccountChecks {
     private var forgotten: Set<String> = []
 
     var onChange: (() -> Void)?
-    /// After a Fable answer is saved as readings, so the forecasts pick it up.
+    /// After live usage is saved as readings, so the forecasts pick it up.
     var onUsage: (() -> Void)?
 
     private let store: ReadingStore
@@ -54,9 +54,9 @@ final class AccountChecks {
         claudeUsageAttemptedAt[account.id] = nil
     }
 
-    // MARK: Codex reset credits
+    // MARK: Codex account usage
 
-    /// Asks each Codex account's CLI for its reset credits every 5 minutes, one account at a time and at least a
+    /// Asks each Codex account's CLI for usage and resets every 5 minutes, one account at a time and at least a
     /// minute apart. `account` with `force` asks that one now.
     func refreshCodexResets(force: Bool, account chosen: Account?, accounts: [Account], tracked: Bool) {
         guard tracked else {
@@ -67,11 +67,7 @@ final class AccountChecks {
             codexResetsAttemptedAt = [:]
             return
         }
-        guard force || UserDefaults.standard.bool(forKey: ResetPreferences.codexEnabled) else {
-            codexResetCredits = [:]
-            codexResetsCheckedAt = [:]
-            return
-        }
+        guard force || UserDefaults.standard.bool(forKey: ResetPreferences.codexEnabled) else { return }
         guard checkingCodexResets == nil else { return }
         let now = Date()
         let account: Account
@@ -98,7 +94,8 @@ final class AccountChecks {
             let result = await Task.detached(priority: .utility) {
                 CodexResetReader(account: account).readStatus(account: account.slug)
             }.value
-            guard Tracking.isEnabled(.codex), !forgotten.contains(account.id) else { return }
+            guard force || UserDefaults.standard.bool(forKey: ResetPreferences.codexEnabled),
+                  Tracking.isEnabled(.codex), !forgotten.contains(account.id) else { return }
             switch result {
             case .success(let status):
                 await recordCodexStatus(status, account: account)
@@ -115,8 +112,7 @@ final class AccountChecks {
                 try store.append(status.readings, now: status.checkedAt)
             }.value
             guard Tracking.isEnabled(.codex), !forgotten.contains(account.id) else { return }
-            if let credits = status.resetCredits,
-               UserDefaults.standard.bool(forKey: ResetPreferences.codexEnabled) {
+            if let credits = status.resetCredits {
                 codexResetCredits[account.id] = credits
                 codexResetsCheckedAt[account.id] = status.checkedAt
             }
@@ -128,7 +124,7 @@ final class AccountChecks {
             }
         } catch {
             guard !forgotten.contains(account.id) else { return }
-            codexRefreshErrors[account.id] = "Couldn't save the update. Check disk space and try again."
+            codexRefreshErrors[account.id] = "Couldn't save usage data. Check disk space and try again."
         }
     }
 
