@@ -42,7 +42,7 @@ public struct UsageLogScanner: Sendable {
     public private(set) var roots: [Root]
     private let cacheURL: URL?
     /// Something changed since the cache was last written.
-    private var dirty = false
+    private var dirty: Set<String> = []
     private var savedAt: Date?
     /// Writing the cache re-encodes every tracked file, so changes are batched. A crash only costs a re-read.
     static let saveInterval: TimeInterval = 600
@@ -51,8 +51,11 @@ public struct UsageLogScanner: Sendable {
     public init(roots: [Root] = Self.defaultRoots, cacheURL: URL? = nil) {
         self.roots = roots
         self.cacheURL = cacheURL
-        if let cacheURL, let data = try? Data(contentsOf: cacheURL),
-           let cached = try? JSONDecoder().decode([String: FileState].self, from: data) { files = cached }
+        if let cacheURL {
+            let cache = UsageLogCache(legacyURL: cacheURL)
+            files = cache.load()
+            if cache.needsMigration { dirty = Set(files.keys) }
+        }
     }
 
     public static var defaultRoots: [Root] {
@@ -72,26 +75,25 @@ public struct UsageLogScanner: Sendable {
 
     public mutating func scan(enabled: [Provider], now: Date = Date()) -> [UsageEvent] {
         warnings = []
-        let tracked = files.count
-        files = files.filter { path, _ in roots.contains { path.hasPrefix($0.url.path + "/") } }
-        if files.count != tracked { dirty = true }
+        let removed = files.keys.filter { path in !roots.contains { path.hasPrefix($0.url.path + "/") } }
+        for path in removed {
+            files[path] = nil
+            dirty.insert(path)
+        }
         let cutoff = Calendar.current.date(byAdding: .day, value: -61, to: now)!
         for root in roots where enabled.contains(root.provider) {
             scan(root, cutoff: cutoff)
         }
         for path in Array(files.keys) {
+            guard files[path]?.events.values.contains(where: { $0.at < cutoff }) == true else { continue }
             let recent = files[path]?.events.filter { $0.value.at >= cutoff } ?? [:]
-            if recent.count != files[path]?.events.count {
-                files[path]?.events = recent
-                dirty = true
-            }
+            files[path]?.events = recent
+            dirty.insert(path)
         }
-        if let cacheURL, dirty, savedAt.map({ now.timeIntervalSince($0) >= Self.saveInterval }) ?? true {
+        if let cacheURL, !dirty.isEmpty, savedAt.map({ now.timeIntervalSince($0) >= Self.saveInterval }) ?? true {
             do {
-                try FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(),
-                                                        withIntermediateDirectories: true)
-                try JSONEncoder().encode(files).write(to: cacheURL, options: .atomic)
-                dirty = false
+                try UsageLogCache(legacyURL: cacheURL).save(files, changed: dirty)
+                dirty = []
                 savedAt = now
             } catch { warnings.append("Usage history could not be saved; it will be rebuilt on restart.") }
         }
@@ -145,7 +147,8 @@ public struct UsageLogScanner: Sendable {
             let complete = pending[...newline]
             state.offset += UInt64(complete.count)
             for line in complete.split(separator: 0x0A) where Self.isUsageLine(line, provider: provider) {
-                if var event = state.parser.parse(Data(line), provider: provider), event.at >= cutoff {
+                if var event = autoreleasepool(invoking: { state.parser.parse(Data(line), provider: provider) }),
+                   event.at >= cutoff {
                     event.account = root.account
                     if let prior = state.events[event.id], prior.tokens.total > event.tokens.total { continue }
                     state.events[event.id] = event
@@ -156,7 +159,7 @@ public struct UsageLogScanner: Sendable {
         state.modified = modified
         state.size = size
         files[url.path] = state
-        dirty = true
+        dirty.insert(url.path)
     }
 
     private static let claudeMarkers = [Data("\"usage\"".utf8)]

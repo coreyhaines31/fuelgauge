@@ -128,29 +128,30 @@ struct UsageLogTests {
         let roots = [UsageLogScanner.Root(provider: .codex, url: folder)]
         let now = try Date("2026-10-30T14:00:00Z", strategy: .iso8601)
         try (codex(input: 100, output: 10) + Data([10])).write(to: file)
+        let saved = UsageLogCache(legacyURL: cache).fileURL(for: file.path)
         var scanner = UsageLogScanner(roots: roots, cacheURL: cache)
         _ = scanner.scan(enabled: [.codex], now: now)
-        #expect(FileManager.default.fileExists(atPath: cache.path))
+        #expect(FileManager.default.fileExists(atPath: saved.path))
 
-        try FileManager.default.removeItem(at: cache)
+        try FileManager.default.removeItem(at: saved)
         _ = scanner.scan(enabled: [.codex], now: now.addingTimeInterval(3_600))
-        #expect(!FileManager.default.fileExists(atPath: cache.path), "nothing changed, so nothing to write")
+        #expect(!FileManager.default.fileExists(atPath: saved.path), "nothing changed, so nothing to write")
 
         let append = try FileHandle(forWritingTo: file)
         try append.seekToEnd()
         try append.write(contentsOf: codex(input: 300, output: 30) + Data([10]))
         try append.close()
         _ = scanner.scan(enabled: [.codex], now: now.addingTimeInterval(3_660))
-        #expect(FileManager.default.fileExists(atPath: cache.path))
+        #expect(FileManager.default.fileExists(atPath: saved.path))
 
-        try FileManager.default.removeItem(at: cache)
+        try FileManager.default.removeItem(at: saved)
         let again = try FileHandle(forWritingTo: file)
         try again.seekToEnd()
         try again.write(contentsOf: codex(input: 5, output: 1) + Data([10]))
         try again.close()
         #expect(scanner.scan(enabled: [.codex], now: now.addingTimeInterval(3_720)).count == 3)
-        #expect(!FileManager.default.fileExists(atPath: cache.path), "a change within ten minutes waits")
+        #expect(!FileManager.default.fileExists(atPath: saved.path), "a change within ten minutes waits")
         _ = scanner.scan(enabled: [.codex], now: now.addingTimeInterval(3_660 + UsageLogScanner.saveInterval))
-        #expect(FileManager.default.fileExists(atPath: cache.path))
+        #expect(FileManager.default.fileExists(atPath: saved.path))
     }
 }
