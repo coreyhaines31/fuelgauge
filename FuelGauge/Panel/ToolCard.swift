@@ -57,7 +57,8 @@ struct ToolCard: View {
                             model.refreshCodexResets(force: true, account: account)
                         }
                         .disabled(model.checkingCodexResets != nil)
-                        Link("OpenAI Usage ↗", destination: URL(string: "https://chatgpt.com/codex/settings/usage")!)
+                        Link("OpenAI Usage ↗",
+                             destination: URL(string: "https://chatgpt.com/settings/usage?tab=overview")!)
                     }
                 }
                 .padding(.bottom, 4)
