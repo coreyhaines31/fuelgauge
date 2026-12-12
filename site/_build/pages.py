@@ -248,6 +248,30 @@ PRIVACY = {
     """,
 }
 
+ABOUT = {
+    "path": "/about",
+    "title": "About Fuel Gauge and Corey Haines",
+    "description": "Why Corey Haines built Fuel Gauge, the free Mac app that forecasts your Claude Code and Codex limits, and the other free Mac apps he makes.",
+    "h1": "About Fuel Gauge",
+    "html": """
+        <h2>Who makes it</h2>
+        <p>I&#39;m Corey Haines. I run Conversion Factory, a marketing agency for B2B SaaS companies, and I write Swipe Files, a newsletter where I break down real-world marketing strategies. I also make small Mac apps for problems I keep running into myself, and Fuel Gauge is one of them. You can read more about me at <a href="https://corey.co/">corey.co</a>, along with <a href="https://corey.co/projects">everything I&#39;ve built</a>.</p>
+        <p>I care a lot about productivity and efficiency, and about making the most of my time. Small apps like this one are how I win a little of it back.</p>
+        <h2>Why I built Fuel Gauge</h2>
+        <p>I run Claude Code and Codex all day, and I kept hitting a limit in the middle of a task with no warning. The usage pages showed me a percentage, but not the thing I actually wanted to know: will I make it to the reset? So I built the app I wanted. It watches my pace and tells me, before I start something big, whether I&#39;ll make it or when I&#39;ll run out. And it&#39;s free. The <a href="https://github.com/coreyhaines31/fuelgauge">source is on GitHub</a>.</p>
+        <h2>The name</h2>
+        <p>A fuel gauge tells you how much is left in the tank, so you know whether you&#39;ll make it to the next station. Fuel Gauge does that for your coding plan: how much you&#39;ve got left and whether it&#39;ll last until the reset.</p>
+        <h2>More free Mac apps</h2>
+        <p>Fuel Gauge is one of a few small, free Mac apps I make. These go well with it:</p>
+        <ul>
+          <li><a href="https://killcord.app/">Kill Cord</a>: see your API spend before the bill does.</li>
+          <li><a href="https://midnightoil.app/">Midnight Oil</a>: keep your Mac awake.</li>
+          <li><a href="https://diskforecast.com/">Disk Forecast</a>: know before your disk is full.</li>
+          <li><a href="https://spareformac.com/">Spare</a>: see what&#39;s using your Mac.</li>
+        </ul>
+    """,
+}
+
 CLI = {
     "path": "/cli",
     "short": "Fuel Gauge for agents",

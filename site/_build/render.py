@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from compare import COMPARES  # noqa: E402
 from guides import GUIDES  # noqa: E402
 from limits import CHECKED, LIMITS, VERIFIED  # noqa: E402
-from pages import CLI, COMPARISONS, PRIVACY  # noqa: E402
+from pages import ABOUT, CLI, COMPARISONS, PRIVACY  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SITE = "https://fuelgauge.app"
@@ -169,13 +169,15 @@ def footer_inner():
             f'        <nav class="footer-alts" aria-label="Limits"><a class="label" href="/limits">Limits</a>{limits}</nav>\n'
             f'        <nav class="footer-alts" aria-label="Guides"><a class="label" href="/guides">Guides</a>{guides}</nav>\n'
             f'        <nav class="footer-alts" aria-label="Compare"><a class="label" href="/compare">Compare</a>{compare}</nav>\n'
+            f'        <nav class="footer-alts" aria-label="Built by Corey Haines"><a class="label" href="https://corey.co/">Built by Corey Haines</a>'
+            f'<a href="https://corey.co/projects#mac-apps">More of my projects</a></nav>\n'
             f'      </div>\n    </div>\n'
             f'    <nav class="bx-family" aria-label="More free Mac apps">\n      <div class="bx-wrap">\n'
             f'        <a class="bx-eyebrow" href="https://github.com/coreyhaines31">More free Mac apps</a>\n'
             f'        <ul>{family}</ul>\n      </div>\n    </nav>\n'
             f'    <div class="bx-footer">\n      <div class="bx-wrap">\n'
             f'        <div><span>© 2026 Corey Haines. Source available under the <a href="{REPO}/blob/main/LICENSE">FSL-1.1-MIT License</a>.</span></div>\n'
-            f'        <div><a href="{REPO}">GitHub</a><a href="{REPO}/releases">Releases</a><a href="{REPO}/issues">Issues</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a></div>\n'
+            f'        <div><a href="{REPO}">GitHub</a><a href="{REPO}/releases">Releases</a><a href="{REPO}/issues">Issues</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a></div>\n'
             f'      </div>\n    </div>\n')
 
 
@@ -214,7 +216,7 @@ def render_homepage(panel):
            "operatingSystem": "macOS 14 or later", "applicationCategory": "DeveloperApplication",
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
            "downloadUrl": DOWNLOAD, "url": f"{SITE}/", "image": f"{SITE}/images/icon.png",
-           "author": {"@type": "Person", "name": "Corey Haines"}}
+           "author": {"@type": "Person", "@id": "https://corey.co/#person", "name": "Corey Haines"}}
     schema = f'  <script type="application/ld+json">{json.dumps(app)}</script>\n  {faq_schema(faqs)}\n'
     page = replace_between(page, "<!-- footer -->\n", "    <!-- /footer -->", footer_inner())
     page = re.sub(r'  <div class="nav">.*?\n  </div>\n', nav(), page, count=1, flags=re.S)
@@ -533,7 +535,15 @@ def render_demo(mount):
 
 
 def render_privacy():
-    d = PRIVACY
+    render_text_page(PRIVACY, "Privacy")
+
+
+def render_about():
+    render_text_page(ABOUT, "About")
+
+
+def render_text_page(d, crumb):
+    """A plain prose page (privacy, about) in the site's layout."""
     body = f'''{head(d["title"], d["description"], d["path"])}{nav()}  <main>
     <div class="sub-hero">
       <div class="wrap narrow"><h1>{esc(d["h1"])}</h1></div>
@@ -547,7 +557,7 @@ def render_privacy():
 {footer()}</body>
 </html>
 '''
-    write(d["path"], [("Privacy", d["path"])], body)
+    write(d["path"], [(crumb, d["path"])], body)
 
 
 def last_modified(path):
@@ -563,7 +573,7 @@ def last_modified(path):
 def render_sitemap():
     paths = (["/", "/demo", "/limits"] + [p["path"] for p in LIMITS] + ["/guides"] + [p["path"] for p in GUIDES]
              + ["/compare"] + [p["path"] for p in COMPARES]
-             + ["/alternatives"] + [f"/{p['slug']}" for p in COMPARISONS] + [CLI["path"], PRIVACY["path"]])
+             + ["/alternatives"] + [f"/{p['slug']}" for p in COMPARISONS] + [CLI["path"], ABOUT["path"], PRIVACY["path"]])
     urls = "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{last_modified(p)}</lastmod></url>\n" for p in paths)
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
@@ -635,6 +645,7 @@ if __name__ == "__main__":
                                    .replace("{INSTALL_PROMPT}", esc(INSTALL_PROMPT))) for s in CLI["sections"]])
     render_page(cli, [("For agents", CLI["path"])])
     render_hubs()
+    render_about()
     render_privacy()
     with open(os.path.join(os.path.dirname(__file__), 'panel.html')) as f:
         panel = f.read()
@@ -644,5 +655,5 @@ if __name__ == "__main__":
     render_llms()
     check()
     print(f"rendered {len(LIMITS)} limits, {len(GUIDES)} guides, {len(COMPARES)} plan comparisons, "
-          f"{len(COMPARISONS)} alternatives, /cli, 4 hubs, privacy, /demo, "
+          f"{len(COMPARISONS)} alternatives, /cli, 4 hubs, about, privacy, /demo, "
           "homepage nav/footer/schema, sitemap, llms.txt")
