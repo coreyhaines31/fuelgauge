@@ -1,16 +1,12 @@
-// The /demo panel: the homepage's popover, driven by sample data in this file. Nothing is read from or sent to
-// anywhere. The forecast words follow ForecastText.swift so the demo says what the app would say.
+// The homepage instrument and /demo share a sample session. Forecast words follow ForecastText.swift.
 (() => {
-  const root = document.getElementById("demo");
-  if (!root) return;
-
   const HOUR = 3600e3;
-  const NOW = new Date(2026, 11, 22, 13, 20); // A sample Tuesday, 1:20p.
+  const NOW = new Date(2026, 11, 22, 14); // A sample Tuesday, 2 PM.
   const day = (d, h, m = 0) => new Date(2026, 11, d, h, m);
 
   const TOOLS = [
     { id: "claude", name: "Claude Code", tokens: ["1.2M tokens", "$18.40"], limits: [
-      { id: "5h", label: "5-hour", used: 62, resets: day(22, 17), pace: 16.3, max: 30 },
+      { id: "5h", label: "5-hour", used: 60, resets: day(22, 17), pace: 20, max: 30 },
       { id: "wk", label: "Weekly", used: 41, resets: day(24, 9), pace: 0.9, max: 4 },
     ] },
     { id: "codex", name: "Codex", tokens: ["640K tokens", "$9.10"], limits: [
@@ -29,7 +25,7 @@
 
   // Words, as ForecastText.swift writes them.
   const pct = v => (v > 0 && v < 1 ? "<1%" : `${Math.round(v)}%`);
-  const rate = v => (v >= 10 || v === 0 ? `${Math.round(v)}%` : `${v.toFixed(1)}%`);
+  const rate = v => `${Number(v.toFixed(2))}%`;
   const sameDay = (a, b) => a.toDateString() === b.toDateString();
   const clock = d => {
     const h = d.getHours(), m = d.getMinutes();
@@ -55,14 +51,42 @@
     const hours = (l.resets - NOW) / HOUR;
     const left = 100 - l.used;
     const f = { budget: left / hours, left, projected: l.used + l.pace * hours };
-    if (l.pace >= 0.05 && f.projected > 100) {
-      f.out = round5(new Date(+NOW + (left / l.pace) * HOUR));
+    if (f.projected > 100) {
+      const out = +NOW + (left / l.pace) * HOUR;
+      f.out = round5(new Date(out));
+      if (f.out >= l.resets) f.out = new Date(out);
       f.earliest = round5(new Date(+NOW + (left / (l.pace * 1.3)) * HOUR));
       const latest = round5(new Date(+NOW + (left / (l.pace * 0.75)) * HOUR));
       f.latest = latest < l.resets ? latest : null;
     }
     return f;
   }
+  const sample = document.querySelector('.sample');
+  if (sample) {
+    const control = sample.querySelector('input');
+    const limit = state.limit;
+    function update() {
+      limit.pace = control.valueAsNumber;
+      const { out, projected } = forecast(limit);
+      const reset = limit.resets;
+      const when = d => clock(d).replace('p', ' PM');
+      const pace = `${rate(limit.pace)} per hour`;
+      sample.querySelector('output').textContent = pace;
+      control.setAttribute('aria-valuetext', pace);
+      sample.classList.toggle('safe', !out);
+      sample.querySelector('.prediction strong').textContent = out
+        ? `Runs out around ${when(out)}` : `Makes it to ${when(reset)}`;
+      sample.querySelector('.prediction span').textContent = out
+        ? `${duration(reset - out)} before the ${when(reset)} reset` : `${pct(100 - projected)} left at reset`;
+      sample.style.setProperty('--coverage', `${100 * ((out || reset) - NOW) / (reset - NOW)}%`);
+    }
+    sample.querySelector('.adjust').hidden = false;
+    control.addEventListener('input', update);
+    update();
+    return;
+  }
+
+  const root = document.getElementById("demo");
   function headline(l, f) {
     if (f.out) return `Runs out around ${time(f.out)}, ${duration(l.resets - f.out)} early`;
     if (f.projected >= 99.5) return "Makes it to reset, just";
@@ -70,9 +94,9 @@
     return `Makes it to reset, about ${pct(f.projected)} by then`;
   }
   function paceLine(l, f) {
-    const using = l.pace < 0.05 ? `Not used in the last ${l.id === "5h" ? "hour" : "day"}.` : `Using ${rate(l.pace)} an hour.`;
+    const using = l.pace === 0 ? `Not used in the last ${l.id === "5h" ? "hour" : "day"}.` : `Using ${rate(l.pace)} an hour.`;
     if (f.budget >= f.left) return `${using} ${pct(f.left)} left for the ${duration(l.resets - NOW)} until the reset.`;
-    return `${using} You can use up to ${rate(f.budget)} an hour and still make it.`;
+    return `${using} You can use up to ${rate(Math.floor(f.budget * 100) / 100)} an hour and still make it.`;
   }
   function range(f) {
     if (!f.out) return null;
@@ -91,7 +115,7 @@
     const endT = f.out ? +f.out : +l.resets, endV = f.out ? 100 : f.projected;
     const ex = x(endT).toFixed(1), ey = y(endV).toFixed(1), color = f.out ? "var(--ca)" : "var(--fill)";
     const font = 'font-family="-apple-system, system-ui, sans-serif" font-size="8.5"';
-    const outLabel = f.out && x(endT) < 250 && x(endT) > 172
+    const outLabel = f.out && x(endT) < 218 && x(endT) > 182
       ? `<text x="${ex}" y="75" text-anchor="middle" ${font} font-weight="600" fill="var(--ca)">Out ~${clock(f.out)}</text>` : "";
     return `<div class="chart"><svg viewBox="0 0 300 78" role="img" aria-label="${tool.name} ${l.label.toLowerCase()} usage over time">`
       + `<line x1="0" y1="8" x2="300" y2="8" stroke="var(--sub)" stroke-width=".7" stroke-dasharray="2 3"></line>`
@@ -205,11 +229,11 @@
 
     const l = state.limit, f = forecast(l);
     slider.max = l.max;
-    slider.step = l.max / 300;
+    slider.step = l.max >= 10 ? 0.1 : 0.01;
     slider.value = l.pace;
     paceOut.textContent = `${rate(l.pace)} an hour`;
     slider.setAttribute("aria-valuetext", `Using ${rate(l.pace)} an hour`);
-    readout.innerHTML = `<b>${state.tool.name} ${l.label.toLowerCase()}:</b> <span class="${f.out ? "short" : "ok"}">${headline(l, f)}</span>`;
+    readout.innerHTML = `${state.tool.name} · ${pct(l.used)} used · Resets ${time(l.resets)}<br><span class="${f.out ? "short" : "ok"}">${headline(l, f)}</span>`;
   }
 
   function pick(tool, limit) {
@@ -226,7 +250,10 @@
   });
   windowButtons.addEventListener("click", e => {
     const b = e.target.closest("[data-window]");
-    if (b && !b.disabled) pick(state.tool, state.tool.limits.find(l => l.id === b.dataset.window));
+    if (b && !b.disabled) {
+      pick(state.tool, state.tool.limits.find(l => l.id === b.dataset.window));
+      windowButtons.querySelector('[aria-pressed="true"]').focus();
+    }
   });
   slider.addEventListener("input", () => {
     state.limit.pace = Number(slider.value);

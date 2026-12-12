@@ -46,6 +46,8 @@ CTAS = (f'<a class="btn" href="{DOWNLOAD}">{DOWNLOAD_ICON}Download for Mac</a>\n
         f'        <a class="btn-quiet" href="{REPO}">{GITHUB_ICON}View source code</a>')
 # Self-hosted Barlow from mac-app-kit site-kit/sections/fonts.html (files in /fonts/).
 FONTS = """  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/barlow-semi-condensed-300.woff2" as="font" type="font/woff2" crossorigin>
   <style>
@@ -199,9 +201,13 @@ def faq_schema(faqs):
     return f'<script type="application/ld+json">{json.dumps(data)}</script>'
 
 
-def render_homepage():
+def render_homepage(panel):
     """The homepage is hand-written. Keep its footer, and its JSON-LD built from its own FAQ, in sync."""
     page = homepage()
+    dial = re.search(r'<svg viewBox="0 0 312 104".*?</svg>', panel).group()
+    dial = (dial.replace('18 percent left', '40 percent left')
+            .replace('x2="96.06" y2="30.03"', 'x2="156" y2="15" transform="rotate(-8.8 156 142)"'))
+    page = replace_between(page, '<!-- dial -->\n', '            <!-- /dial -->', f'            {dial}\n')
     faqs = [(html.unescape(q), html.unescape(re.sub(r"<[^>]+>", "", a)))
             for q, a in re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", page)]
     app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fuel Gauge",
@@ -269,19 +275,19 @@ def cta(text):
         <div class="cta-card glass">
           <img src="/images/icon.svg" alt="" width="96" height="96" loading="lazy">
           <h2>{text}</h2>
-          <p>Free. No account, no subscription.</p>
+          <p>Free for macOS 14 or later · Apple silicon and Intel · No account</p>
           <div class="actions">
             {CTAS}
           </div>
           <div class="copyline"><code id="brew-cta">{BREW}</code><button type="button" class="copy" data-copy="brew-cta">Copy</button></div>
-          <div class="ask">
-            <p>Or ask your coding agent:</p>
+          <p class="fineprint">Open FuelGauge.dmg and drag Fuel Gauge to Applications.</p>
+          <details class="ask">
+            <summary>Install with a coding agent</summary>
             <div class="prompt-box">
               <button type="button" class="copy" data-copy="install-prompt">Copy</button>
               <pre id="install-prompt">{esc(INSTALL_PROMPT)}</pre>
             </div>
-          </div>
-          <p class="fineprint">macOS 14 Sonoma or later · Apple Silicon and Intel</p>
+          </details>
         </div>
       </div>
     </section>
@@ -353,6 +359,7 @@ def render_page(p, crumbs):
         <h1>{p["h1"]}</h1>
         <p class="lede">{p["lede"]}</p>
         {answer}
+        <p class="demo-link"><a href="/demo">Will your limit last? Try the pace slider →</a></p>
       </div>
     </div>
 ''')
@@ -440,12 +447,10 @@ CURSOR_MARK = ('<svg class="tmark tmark-cursor" viewBox="0 0 466.73 532.09" aria
                'c0-4.66-2.49-8.97-6.53-11.31L24.87,145.67c-2.4-1.39-1.42-5.06,1.36-5.06h411.26c5.84,0,9.49,6.33,6.57,11.39h-.01Z"/></svg>')
 
 
-def render_demo():
-    """/demo: the homepage's panel mockup, made interactive by demo.js on sample data. The static panel stays as
-    the no-script fallback, and the page reuses the homepage's SVG defs and tool marks so the two never drift."""
+def render_demo(mount):
+    """Keep the static panel as the no-script fallback and reuse the homepage's SVG defs."""
     page = homepage()
     defs = page[page.index('<body class="bx">\n') + len('<body class="bx">\n'):page.index('  <div class="nav">')]
-    mount = page[page.index("<!-- mockup:panel -->\n") + len("<!-- mockup:panel -->\n"):page.index("        <!-- /mockup:panel -->")]
     marks = {
         "claude": re.search(r'<svg class="tmark" .*?</svg>', mount, re.S).group(0),
         "codex": re.search(r'<svg class="tmark tmark-openai".*?</svg>', mount, re.S).group(0),
@@ -460,7 +465,7 @@ def render_demo():
              .replace('<div class="verdict">', '<div data-demo-body><div class="verdict">', 1)
              .replace('<span class="lo">', '<span class="lo" data-demo-lo>', 1)
              .replace('<span class="ls">', '<span class="ls" data-demo-ls>', 1)
-             .replace("Updated 9:41 AM", "Updated 1:20 PM", 1))
+             .replace("Updated 9:41 AM", "Updated 2:00 PM", 1))
     for hook in ("data-demo-pop", "data-demo-body", "data-demo-lo", "data-demo-ls", "data-demo-toast"):
         assert hook in mount, f"/demo: the homepage panel mockup changed, so {hook} wasn't added"
     templates = "".join(f'  <template id="mark-{k}">{v}</template>\n' for k, v in marks.items())
@@ -472,8 +477,8 @@ def render_demo():
       <div class="wrap demo-grid">
         <div class="demo-intro">
           <div class="badge"><i></i>Live demo · Sample data</div>
-          <h1>Try Fuel Gauge <em>in your browser.</em></h1>
-          <p class="lede">This is the menu bar panel, running on sample data. Pick a tool and a limit, then change your pace. Watch the forecast go from &ldquo;Makes it to reset&rdquo; to &ldquo;Runs out today at 3:40p.&rdquo;</p>
+          <h1>Change the pace. <em>Will it last?</em></h1>
+          <p class="lede">It’s Tuesday at 2 PM. Try slowing down from 20% to 10% an hour.</p>
         </div>
         <div class="demo-controls glass">
           <div class="ctl">
@@ -487,7 +492,7 @@ def render_demo():
           </div>
           <div class="ctl">
             <div class="ctl-head"><label class="ctl-label" for="demo-pace">Your pace</label><output data-demo-pace for="demo-pace"></output></div>
-            <input type="range" id="demo-pace" min="0" max="30" step="0.1" value="16.3">
+            <input type="range" id="demo-pace" min="0" max="30" step="0.1" value="20">
             <div class="ctl-ends" aria-hidden="true"><span>Idle</span><span>Flat out</span></div>
           </div>
           <p class="demo-readout" data-demo-readout aria-live="polite"></p>
@@ -631,8 +636,10 @@ if __name__ == "__main__":
     render_page(cli, [("For agents", CLI["path"])])
     render_hubs()
     render_privacy()
-    render_demo()
-    render_homepage()
+    with open(os.path.join(os.path.dirname(__file__), 'panel.html')) as f:
+        panel = f.read()
+    render_demo(panel)
+    render_homepage(panel)
     render_sitemap()
     render_llms()
     check()
