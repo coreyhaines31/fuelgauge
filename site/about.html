@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Fuel Gauge and Corey Haines</title>
+  <meta name="description" content="Why Corey Haines built Fuel Gauge, the free Mac app that forecasts your Claude Code and Codex limits, and the other free Mac apps he makes.">
+  <link rel="canonical" href="https://fuelgauge.app/about">
+  <meta property="og:title" content="About Fuel Gauge and Corey Haines">
+  <meta property="og:description" content="Why Corey Haines built Fuel Gauge, the free Mac app that forecasts your Claude Code and Codex limits, and the other free Mac apps he makes.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fuel Gauge">
+  <meta property="og:image" content="https://fuelgauge.app/images/og-video.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://fuelgauge.app/about">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://fuelgauge.app/images/og-video.png">
+  <meta name="twitter:title" content="About Fuel Gauge and Corey Haines">
+  <meta name="twitter:description" content="Why Corey Haines built Fuel Gauge, the free Mac app that forecasts your Claude Code and Codex limits, and the other free Mac apps he makes.">
+  <meta name="theme-color" content="#e7e8e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2a2a2c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-300.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: optional; src: url(/fonts/barlow-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: optional; src: url(/fonts/barlow-500.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: optional; src: url(/fonts/barlow-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 300; font-display: optional; src: url(/fonts/barlow-semi-condensed-300.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 600; font-display: optional; src: url(/fonts/barlow-semi-condensed-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 700; font-display: optional; src: url(/fonts/barlow-semi-condensed-700.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+  </style>
+  <link rel="stylesheet" href="/kit/brushed.css">
+  <link rel="stylesheet" href="/kit/popover.css">
+  <link rel="stylesheet" href="/site.css">
+  <script async src="https://tracerkit.com/t.js" data-key="tk_bsPe2rM_f5F7Q4G8"></script>
+  <script src="https://ingest.getuserproof.com/sdk.js" data-site="eb2393e8-b6bf-405b-a82f-9adf86865677" defer></script>
+</head>
+<body class="bx">
+  <div class="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/images/icon.svg" alt="" width="32" height="32"> Fuel Gauge</a>
+      <nav>
+        <a href="/#how">How it works</a>
+        <a class="keep" href="/demo">Live demo</a>
+        <a href="/limits">Limits</a>
+        <a href="/guides">Guides</a>
+        <a href="/compare">Compare</a>
+        <a href="/cli">For agents</a>
+        <a class="btn" href="https://github.com/coreyhaines31/fuelgauge/releases/latest/download/FuelGauge.dmg">Download</a>
+      </nav>
+    </div>
+  </div>
+  <main>
+    <div class="sub-hero">
+      <div class="wrap narrow"><h1>About Fuel Gauge</h1></div>
+    </div>
+    <section class="tight" style="padding-top:0">
+      <div class="wrap narrow"><div class="prose">
+
+        <h2>Who makes it</h2>
+        <p>I&#39;m Corey Haines. I run Conversion Factory, a marketing agency for B2B SaaS companies, and I write Swipe Files, a newsletter where I break down real-world marketing strategies. I build software products on the side because I can&#39;t help myself, and I make small Mac apps for problems I keep running into myself.</p>
+        <p>You can read more about me at <a href="https://corey.co/">corey.co</a> and see everything I&#39;ve made at <a href="https://corey.co/projects">corey.co/projects</a>.</p>
+        <h2>Why I built Fuel Gauge</h2>
+        <p>I run Claude Code and Codex all day, and I kept hitting a limit in the middle of a task with no warning. The usage pages showed me a percentage, but not the thing I actually wanted to know: will I make it to the reset? So I built the app I wanted. It watches my pace and tells me, before I start something big, whether I&#39;ll make it or when I&#39;ll run out. And it&#39;s free. The <a href="https://github.com/coreyhaines31/fuelgauge">source is on GitHub</a>.</p>
+        <h2>The name</h2>
+        <!-- TODO(Corey): meaning of the name Fuel Gauge. Not stated in the repo, site copy, or vault. -->
+        <p>TODO(Corey): meaning of the name Fuel Gauge</p>
+        <h2>More free Mac apps</h2>
+        <p>Fuel Gauge is one of a few small, free Mac apps I make. These go well with it:</p>
+        <ul>
+          <li><a href="https://killcord.app/">Kill Cord</a>: see your API spend before the bill does.</li>
+          <li><a href="https://midnightoil.app/">Midnight Oil</a>: keep your Mac awake.</li>
+          <li><a href="https://diskforecast.com/">Disk Forecast</a>: know before your disk is full.</li>
+          <li><a href="https://spareformac.com/">Spare</a>: see what&#39;s using your Mac.</li>
+        </ul>
+    
+      </div></div>
+    </section>
+  </main>
+  <footer>
+    <div class="foot-links">
+      <div class="wrap">
+        <nav class="footer-alts" aria-label="Limits"><a class="label" href="/limits">Limits</a><a href="/limits/claude">Claude usage limits</a><a href="/limits/claude-weekly-limit">Claude weekly limit</a><a href="/limits/claude-pro">Claude Pro limits</a><a href="/limits/claude-max">Claude Max limits</a><a href="/limits/claude-code">Claude Code limits</a><a href="/limits/claude-free">Claude Free limits</a><a href="/limits/codex">Codex limits</a><a href="/limits/cursor">Cursor limits</a><a href="/limits/grok">Grok limits</a><a href="/limits/github-copilot">GitHub Copilot limits</a></nav>
+        <nav class="footer-alts" aria-label="Guides"><a class="label" href="/guides">Guides</a><a href="/guides/check-claude-usage">Check your Claude usage</a><a href="/guides/when-does-claude-limit-reset">When Claude limits reset</a><a href="/guides/claude-code-statusline">Claude Code status line</a><a href="/guides/stop-hitting-claude-limits">Stop hitting Claude limits</a></nav>
+        <nav class="footer-alts" aria-label="Compare"><a class="label" href="/compare">Compare</a><a href="/compare/claude-pro-vs-max">Claude Pro vs Max</a><a href="/compare/claude-code-vs-codex">Claude Code vs Codex</a><a href="/compare/cursor-vs-claude-code">Cursor vs Claude Code</a><a href="/compare/claude-code-pricing">Claude Code pricing</a><a href="/compare/codex-pricing">Codex pricing</a><a href="/alternatives/codexbar">CodexBar alternative</a><a href="/alternatives/ccusage">ccusage alternative</a><a href="/alternatives/ccstatusline">ccstatusline alternative</a><a href="/alternatives/claude-code-usage-monitor">Claude-Code-Usage-Monitor alternative</a></nav>
+        <nav class="footer-alts" aria-label="Built by Corey Haines"><a class="label" href="https://corey.co/">Built by Corey Haines</a><a href="https://corey.co/projects#mac-apps">More of my projects</a></nav>
+      </div>
+    </div>
+    <nav class="bx-family" aria-label="More free Mac apps">
+      <div class="bx-wrap">
+        <a class="bx-eyebrow" href="https://github.com/coreyhaines31">More free Mac apps</a>
+        <ul><li><a href="https://fuelgauge.app" aria-current="page"><img src="/images/family/fuel.webp" alt="" width="56" height="56">Fuel Gauge</a></li><li><a href="https://spareformac.com" title="See what&#x27;s using your Mac"><img src="/images/family/spare.webp" alt="" width="56" height="56">Spare</a></li><li><a href="https://diskforecast.com" title="Know before your disk is full"><img src="/images/family/disk.webp" alt="" width="56" height="56">Disk Forecast</a></li><li><a href="https://midnightoil.app" title="Keep your Mac awake"><img src="/images/family/oil.webp" alt="" width="56" height="56">Midnight Oil</a></li><li><a href="https://wifiorisp.com" title="Is slow internet your Wi-Fi or your ISP?"><img src="/images/family/wifi.webp" alt="" width="56" height="56">WiFi or ISP</a></li><li><a href="https://greenroomformac.com" title="Check your camera, mic, and speakers"><img src="/images/family/green.webp" alt="" width="56" height="56">Green Room</a></li><li><a href="https://onhandformac.com" title="A clipboard manager for your Mac"><img src="/images/family/hand.webp" alt="" width="56" height="56">On Hand</a></li><li><a href="https://coatcheckformac.com" title="Reach the menu bar icons the notch hides"><img src="/images/family/coat.webp" alt="" width="56" height="56">Coat Check</a></li><li><a href="https://killcord.app" title="See your API spend before the bill does"><img src="/images/family/kill.webp" alt="" width="56" height="56">Kill Cord</a></li><li><a href="https://exhibitaformac.com" title="Mark up a screenshot in a few keystrokes"><img src="/images/family/exhibit.webp" alt="" width="56" height="56">Exhibit A</a></li></ul>
+      </div>
+    </nav>
+    <div class="bx-footer">
+      <div class="bx-wrap">
+        <div><span>© 2026 Corey Haines. Source available under the <a href="https://github.com/coreyhaines31/fuelgauge/blob/main/LICENSE">FSL-1.1-MIT License</a>.</span></div>
+        <div><a href="https://github.com/coreyhaines31/fuelgauge">GitHub</a><a href="https://github.com/coreyhaines31/fuelgauge/releases">Releases</a><a href="https://github.com/coreyhaines31/fuelgauge/issues">Issues</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a></div>
+      </div>
+    </div>
+  </footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Fuel Gauge", "item": "https://fuelgauge.app/"}, {"@type": "ListItem", "position": 2, "name": "About", "item": "https://fuelgauge.app/about"}]}</script>
+</body>
+</html>
