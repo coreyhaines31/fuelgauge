@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from compare import COMPARES  # noqa: E402
 from guides import GUIDES  # noqa: E402
 from limits import CHECKED, LIMITS, VERIFIED  # noqa: E402
-from pages import CLI, COMPARISONS, PRIVACY  # noqa: E402
+from pages import ABOUT, CLI, COMPARISONS, PRIVACY  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SITE = "https://fuelgauge.app"
@@ -535,7 +535,15 @@ def render_demo(mount):
 
 
 def render_privacy():
-    d = PRIVACY
+    render_text_page(PRIVACY, "Privacy")
+
+
+def render_about():
+    render_text_page(ABOUT, "About")
+
+
+def render_text_page(d, crumb):
+    """A plain prose page (privacy, about) in the site's layout."""
     body = f'''{head(d["title"], d["description"], d["path"])}{nav()}  <main>
     <div class="sub-hero">
       <div class="wrap narrow"><h1>{esc(d["h1"])}</h1></div>
@@ -549,7 +557,7 @@ def render_privacy():
 {footer()}</body>
 </html>
 '''
-    write(d["path"], [("Privacy", d["path"])], body)
+    write(d["path"], [(crumb, d["path"])], body)
 
 
 def last_modified(path):
@@ -637,6 +645,7 @@ if __name__ == "__main__":
                                    .replace("{INSTALL_PROMPT}", esc(INSTALL_PROMPT))) for s in CLI["sections"]])
     render_page(cli, [("For agents", CLI["path"])])
     render_hubs()
+    render_about()
     render_privacy()
     with open(os.path.join(os.path.dirname(__file__), 'panel.html')) as f:
         panel = f.read()
@@ -646,5 +655,5 @@ if __name__ == "__main__":
     render_llms()
     check()
     print(f"rendered {len(LIMITS)} limits, {len(GUIDES)} guides, {len(COMPARES)} plan comparisons, "
-          f"{len(COMPARISONS)} alternatives, /cli, 4 hubs, privacy, /demo, "
+          f"{len(COMPARISONS)} alternatives, /cli, 4 hubs, about, privacy, /demo, "
           "homepage nav/footer/schema, sitemap, llms.txt")
