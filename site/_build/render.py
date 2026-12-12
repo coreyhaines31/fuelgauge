@@ -216,7 +216,7 @@ def render_homepage(panel):
            "operatingSystem": "macOS 14 or later", "applicationCategory": "DeveloperApplication",
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
            "downloadUrl": DOWNLOAD, "url": f"{SITE}/", "image": f"{SITE}/images/icon.png",
-           "author": {"@type": "Person", "name": "Corey Haines"}}
+           "author": {"@type": "Person", "@id": "https://corey.co/#person", "name": "Corey Haines"}}
     schema = f'  <script type="application/ld+json">{json.dumps(app)}</script>\n  {faq_schema(faqs)}\n'
     page = replace_between(page, "<!-- footer -->\n", "    <!-- /footer -->", footer_inner())
     page = re.sub(r'  <div class="nav">.*?\n  </div>\n', nav(), page, count=1, flags=re.S)
