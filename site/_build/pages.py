@@ -260,8 +260,7 @@ ABOUT = {
         <h2>Why I built Fuel Gauge</h2>
         <p>I run Claude Code and Codex all day, and I kept hitting a limit in the middle of a task with no warning. The usage pages showed me a percentage, but not the thing I actually wanted to know: will I make it to the reset? So I built the app I wanted. It watches my pace and tells me, before I start something big, whether I&#39;ll make it or when I&#39;ll run out. And it&#39;s free. The <a href="https://github.com/coreyhaines31/fuelgauge">source is on GitHub</a>.</p>
         <h2>The name</h2>
-        <!-- TODO(Corey): meaning of the name Fuel Gauge. Not stated in the repo, site copy, or vault. -->
-        <p>TODO(Corey): meaning of the name Fuel Gauge</p>
+        <p>A fuel gauge tells you how much is left in the tank, so you know whether you&#39;ll make it to the next station. Fuel Gauge does that for your coding plan: how much you&#39;ve got left and whether it&#39;ll last until the reset.</p>
         <h2>More free Mac apps</h2>
         <p>Fuel Gauge is one of a few small, free Mac apps I make. These go well with it:</p>
         <ul>
