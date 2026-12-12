@@ -573,7 +573,7 @@ def last_modified(path):
 def render_sitemap():
     paths = (["/", "/demo", "/limits"] + [p["path"] for p in LIMITS] + ["/guides"] + [p["path"] for p in GUIDES]
              + ["/compare"] + [p["path"] for p in COMPARES]
-             + ["/alternatives"] + [f"/{p['slug']}" for p in COMPARISONS] + [CLI["path"], PRIVACY["path"]])
+             + ["/alternatives"] + [f"/{p['slug']}" for p in COMPARISONS] + [CLI["path"], ABOUT["path"], PRIVACY["path"]])
     urls = "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{last_modified(p)}</lastmod></url>\n" for p in paths)
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
