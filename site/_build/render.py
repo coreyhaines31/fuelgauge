@@ -169,13 +169,15 @@ def footer_inner():
             f'        <nav class="footer-alts" aria-label="Limits"><a class="label" href="/limits">Limits</a>{limits}</nav>\n'
             f'        <nav class="footer-alts" aria-label="Guides"><a class="label" href="/guides">Guides</a>{guides}</nav>\n'
             f'        <nav class="footer-alts" aria-label="Compare"><a class="label" href="/compare">Compare</a>{compare}</nav>\n'
+            f'        <nav class="footer-alts" aria-label="Built by Corey Haines"><a class="label" href="https://corey.co/">Built by Corey Haines</a>'
+            f'<a href="https://corey.co/projects#mac-apps">More of my projects</a></nav>\n'
             f'      </div>\n    </div>\n'
             f'    <nav class="bx-family" aria-label="More free Mac apps">\n      <div class="bx-wrap">\n'
             f'        <a class="bx-eyebrow" href="https://github.com/coreyhaines31">More free Mac apps</a>\n'
             f'        <ul>{family}</ul>\n      </div>\n    </nav>\n'
             f'    <div class="bx-footer">\n      <div class="bx-wrap">\n'
             f'        <div><span>© 2026 Corey Haines. Source available under the <a href="{REPO}/blob/main/LICENSE">FSL-1.1-MIT License</a>.</span></div>\n'
-            f'        <div><a href="{REPO}">GitHub</a><a href="{REPO}/releases">Releases</a><a href="{REPO}/issues">Issues</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a></div>\n'
+            f'        <div><a href="{REPO}">GitHub</a><a href="{REPO}/releases">Releases</a><a href="{REPO}/issues">Issues</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a></div>\n'
             f'      </div>\n    </div>\n')
 
 
