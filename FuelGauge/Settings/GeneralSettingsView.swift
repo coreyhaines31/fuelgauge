@@ -41,7 +41,7 @@ struct GeneralSettingsView: View {
                 }
             } footer: {
                 Text("Fuel Gauge goes online to check for updates, to read Codex usage and resets through your "
-                    + "Codex CLI and Claude's Fable allowance through Claude Code (Settings › Resets), and for "
+                    + "Codex CLI and Claude's plan usage through Claude Code (Settings › Resets), and for "
                     + "Cursor if you turn it on. Local usage history stays on your Mac.")
                     .font(.caption).foregroundStyle(.secondary)
             }
