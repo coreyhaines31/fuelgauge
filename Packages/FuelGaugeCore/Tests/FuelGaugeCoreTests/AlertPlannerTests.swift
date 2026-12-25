@@ -32,7 +32,8 @@ import Testing
 
     @Test func oneBurstDoesNotAlert() {
         let (_, state) = planner.plan([forecast(used: 40, perHour: 30)], state: .init(), now: now)
-        let (alerts, _) = planner.plan([forecast(used: 40, perHour: 5)], state: state, now: now)
+        let calm = forecast(used: 40, perHour: 5, readingOffset: 60)
+        let (alerts, _) = planner.plan([calm], state: state, now: now.addingTimeInterval(60))
         #expect(alerts.isEmpty)
     }
 
@@ -73,17 +74,19 @@ import Testing
 
     @Test func respectsSettings() {
         let quiet = AlertPlanner(settings: .init(alertWhenShort: false, thresholds: []))
-        let short = forecast(used: 90, perHour: 30)
-        let (_, state) = quiet.plan([short], state: .init(), now: now)
-        let (alerts, _) = quiet.plan([short], state: state, now: now)
-        #expect(alerts.isEmpty)
+        let (first, state) = quiet.plan([forecast(used: 90, perHour: 30)], state: .init(), now: now)
+        let next = forecast(used: 91, perHour: 30, readingOffset: 60)
+        let (second, _) = quiet.plan([next], state: state, now: now.addingTimeInterval(60))
+        #expect(first.isEmpty)
+        #expect(second.isEmpty)
     }
 
     @Test func runningOutJustBeforeTheResetIsNotWorthAnAlert() {
         // 40% at 20%/hr runs out in 3 h; the reset is 3 h 10 m away, inside the 30-minute margin.
         let close = forecast(used: 40, perHour: 20, resetsIn: 3 + 10.0 / 60)
         let (_, state) = planner.plan([close], state: .init(), now: now)
-        let (alerts, _) = planner.plan([close], state: state, now: now)
+        let next = forecast(used: 40, perHour: 20, resetsIn: 3 + 10.0 / 60, readingOffset: 60)
+        let (alerts, _) = planner.plan([next], state: state, now: now.addingTimeInterval(60))
         #expect(alerts.isEmpty)
     }
 }

@@ -5,6 +5,12 @@ on:
     branches: [main, development]
   pull_request:
 
+# A new push to a pull request cancels its older run. Pushes to main and development each get their
+# own group, so they never wait on or cancel each other.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-latest
@@ -25,4 +31,5 @@ jobs:
           xcodebuild -project FuelGauge.xcodeproj -scheme FuelGauge \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             test

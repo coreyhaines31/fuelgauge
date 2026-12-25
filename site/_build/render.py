@@ -101,7 +101,11 @@ def share_image(path):
     return f"{SITE}/images/{name}" if path != "/" and os.path.exists(os.path.join(ROOT, "images", name)) else f"{SITE}/images/og-video.png"
 
 
-def head(title, description, path):
+# Every popover.css rule is scoped to .pop, so only pages that show the panel mockup load it.
+POPOVER_CSS = '  <link rel="stylesheet" href="/kit/popover.css">\n'
+
+
+def head(title, description, path, popover=False):
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -129,8 +133,7 @@ def head(title, description, path):
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 {FONTS}
   <link rel="stylesheet" href="/kit/brushed.css">
-  <link rel="stylesheet" href="/kit/popover.css">
-  <link rel="stylesheet" href="/site.css">
+{POPOVER_CSS if popover else ""}  <link rel="stylesheet" href="/site.css">
   <script async src="https://tracerkit.com/t.js" data-key="tk_bsPe2rM_f5F7Q4G8"></script>
   <script src="https://ingest.getuserproof.com/sdk.js" data-site="eb2393e8-b6bf-405b-a82f-9adf86865677" defer></script>
 </head>
@@ -163,7 +166,7 @@ def footer_inner():
     compare += "".join(f'<a href="/{p["slug"]}">{esc(p["competitor"])} alternative</a>' for p in COMPARISONS)
     family = "".join(
         f'<li><a href="{url}"{' aria-current="page"' if key == "fuel" else f' title="{esc(desc)}"'}>'
-        f'<img src="/images/family/{key}.webp" alt="" width="56" height="56">{esc(name)}</a></li>'
+        f'<img src="/images/family/{key}.webp" alt="" width="56" height="56" loading="lazy">{esc(name)}</a></li>'
         for name, url, desc, key in FAMILY)
     return (f'    <div class="foot-links">\n      <div class="wrap">\n'
             f'        <nav class="footer-alts" aria-label="Limits"><a class="label" href="/limits">Limits</a>{limits}</nav>\n'
@@ -474,7 +477,7 @@ def render_demo(mount):
     title = "Fuel Gauge live demo: try the menu bar panel"
     description = ("Try Fuel Gauge in your browser: switch tools, change your pace, and see when your Claude Code, "
                    "Codex, Grok Bot, and Cursor limits would run out.")
-    body = f'''{head(title, description, "/demo")}{defs}{templates}{nav()}  <main>
+    body = f'''{head(title, description, "/demo", popover=True)}{defs}{templates}{nav()}  <main>
     <div class="demo-hero" id="demo">
       <div class="wrap demo-grid">
         <div class="demo-intro">

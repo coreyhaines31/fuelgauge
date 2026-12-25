@@ -51,8 +51,6 @@ final class StatusItemController {
         update()
     }
 
-    var button: NSStatusBarButton? { item.button }
-
     func update() {
         let urgent = model.mostUrgent
         let tint: NSColor? = switch urgent?.verdict {

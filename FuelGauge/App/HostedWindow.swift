@@ -33,8 +33,4 @@ final class HostedWindow {
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
     }
-
-    func close() {
-        window?.close()
-    }
 }
