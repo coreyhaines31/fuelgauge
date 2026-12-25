@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fuelgauge.app/</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://fuelgauge.app/demo</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://fuelgauge.app/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://fuelgauge.app/demo</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://fuelgauge.app/limits</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://fuelgauge.app/limits/claude</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://fuelgauge.app/limits/claude-weekly-limit</loc><lastmod>2026-12-25</lastmod></url>
