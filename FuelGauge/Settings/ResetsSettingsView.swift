@@ -1,7 +1,7 @@
 import FuelGaugeCore
 import SwiftUI
 
-/// Account checks and resets: Codex's usage and reset credits, Claude's Fable allowance, and recorded resets
+/// Account checks and resets: Codex's usage and reset credits, Claude's plan usage, and recorded resets
 /// by hand.
 struct ResetsSettingsView: View {
     let model: UsageModel
@@ -57,13 +57,13 @@ struct ResetsSettingsView: View {
                     + "Fuel Gauge never redeems a reset.")
             }
             Section {
-                Toggle("Read the Fable allowance from Claude Code", isOn: $claudeUsageEnabled)
+                Toggle("Read Claude usage from Claude Code", isOn: $claudeUsageEnabled)
                     .onChange(of: claudeUsageEnabled) { model.refreshClaudeUsage(force: true) }
                 if claudeUsageEnabled {
                     ForEach(model.accounts(for: .claude)) { account in
-                        LabeledContent(label(account, fallback: "Fable")) {
+                        LabeledContent(label(account, fallback: "Usage")) {
                             HStack {
-                                Text(fableStatus(account))
+                                Text(usageStatus(account))
                                     .foregroundStyle(.secondary)
                                     .multilineTextAlignment(.trailing)
                                 Button(model.checkingClaudeUsage == account.id ? "Checking…" : "Refresh") {
@@ -75,7 +75,7 @@ struct ResetsSettingsView: View {
                     }
                 }
             } header: {
-                Text("Claude · Fable allowance")
+                Text("Claude · Weekly, 5-hour, and Fable usage")
             } footer: {
                 Text("On by default when tracking Claude Code. Once an hour per account, a few minutes apart, Fuel "
                     + "Gauge asks the installed Claude Code CLI for your plan usage, using that account's existing "
@@ -159,12 +159,20 @@ struct ResetsSettingsView: View {
         }
     }
 
-    private func fableStatus(_ account: Account) -> String {
+    private func usageStatus(_ account: Account) -> String {
         guard let usage = model.claudeUsage(for: account) else {
             return model.checkingClaudeUsage == account.id ? "Checking Claude Code…" : "Not checked yet"
         }
         let checked = "checked \(ForecastText.time(usage.checkedAt))"
-        guard let fable = usage.model(named: "Fable") else { return "No Fable allowance on this plan · \(checked)" }
+        guard let fable = usage.model(named: "Fable") else {
+            let week = usage.weekly.map { "Week \(ForecastText.percent($0.usedPercent)) · " } ?? ""
+            return "\(week)No Fable allowance on this plan · \(checked)"
+        }
+        // Fable's share of the week shows in the panel; with the week here too, the line wouldn't fit.
+        if let week = usage.weekly {
+            return "Week \(ForecastText.percent(week.usedPercent)) · Fable \(ForecastText.percent(fable.usedPercent))"
+                + " · \(checked)"
+        }
         let share = fable.usedPercentOfWeekly.map { ", \(ForecastText.percent($0)) of your week" } ?? ""
         return "Fable \(ForecastText.percent(fable.usedPercent)) used\(share) · \(checked)"
     }
