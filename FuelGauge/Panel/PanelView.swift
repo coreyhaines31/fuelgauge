@@ -16,7 +16,6 @@ struct PanelView: View {
     @State private var cardsHeight: CGFloat = 400
     /// The heights of everything outside the cards' scroll area, measured as drawn.
     @State private var chrome: [ChromePart: CGFloat] = [:]
-    @Environment(\.panelTheme) private var theme
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in

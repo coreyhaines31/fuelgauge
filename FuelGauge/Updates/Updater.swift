@@ -9,8 +9,6 @@ final class Updater {
         userDriverDelegate: nil
     )
 
-    var canCheck: Bool { controller.updater.canCheckForUpdates }
-
     var checksAutomatically: Bool {
         get { controller.updater.automaticallyChecksForUpdates }
         set { controller.updater.automaticallyChecksForUpdates = newValue }

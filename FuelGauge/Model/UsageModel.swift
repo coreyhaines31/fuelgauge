@@ -44,9 +44,6 @@ final class UsageModel {
     private var isRefreshing = false
     private let readsLiveData: Bool
 
-    /// How much history forecasts and charts look at.
-    nonisolated static let history = ForecastEngine.historyDuration
-
     /// `accounts` stands in for the saved list (demo data); it's never saved.
     init(supportFolder: URL = Brand.supportFolder, readsLiveData: Bool = true,
          resetCredits: ResetCredits? = nil, accounts: AccountList? = nil,
