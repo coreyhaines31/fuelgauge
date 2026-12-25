@@ -17,11 +17,7 @@ public struct CodexResetReader: Sendable {
         }
     }
 
-    public var executable: URL? {
-        get { executables.first }
-        set { executables = newValue.map { [$0] } ?? [] }
-    }
-    private var executables: [URL]
+    private let executables: [URL]
     public var timeout: TimeInterval
     /// Set for the run, on top of Fuel Gauge's own environment: another account's `CODEX_HOME`.
     public var environment: [String: String]
@@ -41,12 +37,6 @@ public struct CodexResetReader: Sendable {
     public init(account: Account) {
         self.init(environment: account.environment)
     }
-
-    public init(account: Account, executable: URL?) {
-        self.init(executable: executable, environment: account.environment)
-    }
-
-    public static func findExecutable() -> URL? { findExecutables().first }
 
     public static func findExecutables() -> [URL] {
         let home = URL.homeDirectory
