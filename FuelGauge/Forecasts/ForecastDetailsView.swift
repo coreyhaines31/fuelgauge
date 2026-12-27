@@ -94,7 +94,8 @@ struct ForecastDetailsView: View {
         case .learning: "Learning recent pace"
         case .reset: "Waiting for the new window"
         case .limitReached: "Observed limit reached"
-        case .makesIt, .runsOut: forecast.basis == .schedule ? "Learned hours + recent activity" : "Recent pace"
+        case .makesIt, .runsOut, .tooEarly:
+            forecast.basis == .schedule ? "Learned hours + recent activity" : "Recent pace"
         }
     }
 

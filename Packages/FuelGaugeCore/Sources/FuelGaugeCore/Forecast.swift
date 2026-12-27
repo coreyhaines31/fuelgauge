@@ -16,6 +16,9 @@ public struct Forecast: Sendable, Equatable {
         /// At this pace, the limit runs out at `at`, before the reset. `earliest` and `latest` come from the
         /// fastest and slowest recent pace; `latest` is nil when the slowest pace makes it.
         case runsOut(at: Date, earliest: Date, latest: Date?)
+        /// It's heading for a run-out at `runsOutAt`, but under `ForecastEngine.warningFloor` percent is used, so
+        /// that says more about past use than about this window. Not a warning yet.
+        case tooEarly(runsOutAt: Date)
     }
 
     public let key: LimitKey
@@ -78,6 +81,14 @@ public struct Forecast: Sendable, Equatable {
     /// The model a limit is scoped to, like "Fable"; nil for the plan-wide limits.
     public var modelName: String? { ModelLimit.modelName(of: key.limit) }
 
+    /// When the pace hits 100% before the reset, whether or not that's a warning yet.
+    var projectedRunOut: Date? {
+        switch verdict {
+        case .runsOut(let at, _, _), .tooEarly(let at): at
+        default: nil
+        }
+    }
+
     /// Running out before reset, or already out: what alerts and the menu bar color care about.
     public var isShort: Bool {
         switch verdict {
@@ -90,6 +101,8 @@ public struct Forecast: Sendable, Equatable {
 public enum ForecastEngine {
     public enum Method: String, CaseIterable, Sendable { case recent, adaptive }
     public static let historyDuration: TimeInterval = 56 * 86400
+    /// How much of a limit has to be used, in percent, before a forecast run-out is a warning.
+    public static let warningFloor = 10.0
 
     /// How much history a pace needs before it's shown: 10 minutes, or an eighth of the stretch it's measured
     /// over, whichever is longer. One busy hour says little about a whole week, so a weekly window waits for
@@ -115,10 +128,14 @@ public enum ForecastEngine {
     /// The forecast for one limit's readings.
     public static func forecast(for readings: [Reading], now: Date = Date(), method: Method = .adaptive,
                                 calendar: Calendar = .current) -> Forecast? {
-        switch method {
+        var forecast = switch method {
         case .recent: recentForecast(for: readings, now: now)
         case .adaptive: AdaptiveForecast.make(readings, now: now, calendar: calendar)
         }
+        if let early = forecast, early.usedPercent < warningFloor, case .runsOut(let at, _, _) = early.verdict {
+            forecast?.verdict = .tooEarly(runsOutAt: at)
+        }
+        return forecast
     }
 
     static func recentForecast(for readings: [Reading], now: Date, windowStartAllowed: Bool = true) -> Forecast? {

@@ -16,10 +16,10 @@ public struct ForecastRecord: Codable, Sendable, Equatable {
 
         init?(_ forecast: Forecast, target: Date, origin: Date) {
             var end = min(target.addingTimeInterval(900), forecast.resetsAt)
-            if case .runsOut(let at, _, _) = forecast.verdict, at > target { end = min(end, at) }
+            if let at = forecast.projectedRunOut, at > target { end = min(end, at) }
             guard var startUsed = ForecastBacktest.projectedUsage(forecast, at: target, origin: origin),
                   var endUsed = ForecastBacktest.projectedUsage(forecast, at: end, origin: origin) else { return nil }
-            if case .runsOut(let at, _, _) = forecast.verdict {
+            if let at = forecast.projectedRunOut {
                 if target >= at { startUsed = 100 }
                 if end >= at { endUsed = 100 }
             }

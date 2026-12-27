@@ -56,6 +56,10 @@ public struct ForecastJSON: Encodable {
         case .makesIt(let projected):
             verdict = "makes_it"
             projectedPercentAtReset = projected
+        case .tooEarly:
+            // The run-out time stays in `summary` only: scripts read `runs_out_at` as a warning.
+            verdict = "too_early"
+            projectedPercentAtReset = nil
         case .runsOut(let at, let earliest, let latest):
             verdict = "runs_out"
             projectedPercentAtReset = 100

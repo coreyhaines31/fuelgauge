@@ -24,6 +24,9 @@ public enum ForecastText {
             }
         case .runsOut(let at, _, _):
             "Runs out around \(time(at, now: now)), \(duration(forecast.resetsAt.timeIntervalSince(at))) early"
+        case .tooEarly(let at):
+            "Too early to call. Your \(forecast.basis == .schedule ? "usual" : "recent") pace would use it up "
+                + "around \(roughTime(at, now: now))"
         }
     }
 
@@ -49,6 +52,9 @@ public enum ForecastText {
         if active.allSatisfy({ $0.verdict == .learning }) { return "Learning your pace" }
         if active.contains(where: { $0.verdict == .stale }) { return "Some tools need fresh readings" }
         if active.contains(where: { $0.verdict == .learning }) { return "Some tools are still learning" }
+        if active.contains(where: { if case .tooEarly = $0.verdict { true } else { false } }) {
+            return active.count == 1 ? "Too early to call" : "Some limits are too early to call"
+        }
         return "Everything makes it to reset"
     }
 
@@ -90,7 +96,7 @@ public enum ForecastText {
             return "Open the tool and use it to refresh its limits."
         case .limitReached, .reset:
             return nil
-        case .makesIt, .runsOut:
+        case .makesIt, .runsOut, .tooEarly:
             if forecast.basis == .schedule {
                 return "Based on your usual hours and recent activity. "
                     + "\(percent(max(0, 100 - forecast.usedPercent))) left until reset."
@@ -147,6 +153,7 @@ public enum ForecastText {
         case .limitReached: return "\(label) out til \(time(forecast.resetsAt, now: now))"
         case .reset: return "\(label) reset"
         case .makesIt: return "\(label) \(used) ok"
+        case .tooEarly: return "\(label) \(used) early"
         case .runsOut(let at, _, _): return "\(label) \(used) out ~\(time(at, now: now))"
         }
     }
@@ -183,6 +190,13 @@ public enum ForecastText {
         }
         formatter.dateFormat = "MMM d"
         return formatter.string(from: date)
+    }
+
+    /// The time within the next day, else only the day ("Fri", "Oct 24"), for an estimate too loose for a clock time.
+    static func roughTime(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+        let text = time(date, now: now, calendar: calendar)
+        guard date.timeIntervalSince(now) >= 86400, text.hasSuffix("a") || text.hasSuffix("p") else { return text }
+        return String(text.prefix { $0 != " " })
     }
 
     /// "45m", "3h 7m", "2d 16h".

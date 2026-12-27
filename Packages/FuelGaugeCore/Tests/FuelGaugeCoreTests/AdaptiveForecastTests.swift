@@ -63,6 +63,34 @@ import Testing
         #expect(ForecastText.pace(forecast, now: now)?.contains("usual hours") == true)
     }
 
+    /// A heavy usual week right after a reset: the pattern alone would run out on Friday, but nothing is used yet.
+    @Test func aRunOutFromPastWeeksIsNotAWarningUntilTenPercentIsUsed() throws {
+        func forecast(hoursIntoWeek: Double) throws -> (Forecast, Date) {
+            let now = ForecastSamples.start.addingTimeInterval((21 * 24 + hoursIntoWeek) * 3600)
+            let data = ForecastSamples.weekdays(until: now).map { reading in
+                var heavy = reading
+                heavy.usedPercent = min(100, reading.usedPercent * 2)
+                return heavy
+            }
+            return (try #require(ForecastEngine.forecast(for: data, now: now, calendar: .utc)), now)
+        }
+        let (fresh, now) = try forecast(hoursIntoWeek: 1)
+        #expect(fresh.usedPercent == 0)
+        #expect(fresh.basis == .schedule)
+        guard case .tooEarly(let at) = fresh.verdict else { Issue.record("got \(fresh.verdict)"); return }
+        #expect(Calendar.utc.component(.weekday, from: at) == 6)
+        #expect(!fresh.isShort)
+        #expect(ForecastText.headline(fresh, now: now).hasPrefix("Too early to call. Your usual pace"))
+        #expect(ForecastText.summary([fresh], now: now) == "Too early to call")
+        let json = ForecastJSON(fresh, now: now)
+        #expect(json.verdict == "too_early")
+        #expect(json.runsOutAt == nil)
+
+        // Monday, busy from 9:00 at 3.5 points an hour: 9.6% at 11:45, 10.5% at noon.
+        #expect(try !forecast(hoursIntoWeek: 11.75).0.isShort)
+        #expect(try forecast(hoursIntoWeek: 12).0.isShort)
+    }
+
     @Test func aCorrectionDoesNotInferAZeroAtTheScheduledWindowStart() throws {
         let now = ForecastSamples.start.addingTimeInterval(4 * 3600)
         let readings = [(0.0, 80.0), (3.5, 2), (3.75, 2), (4.0, 2)].map { hour, used in

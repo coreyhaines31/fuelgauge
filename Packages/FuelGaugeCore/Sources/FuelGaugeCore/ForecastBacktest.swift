@@ -90,7 +90,7 @@ public enum ForecastBacktest {
     static func projectedUsage(_ forecast: Forecast, at date: Date, origin: Date) -> Double? {
         switch forecast.verdict {
         case .learning, .stale, .reset, .limitReached: return nil
-        case .makesIt, .runsOut: break
+        case .makesIt, .runsOut, .tooEarly: break
         }
         if let first = forecast.projection.first {
             if date <= first.at { return first.usedPercent }
