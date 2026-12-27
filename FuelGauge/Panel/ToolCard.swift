@@ -171,7 +171,7 @@ struct WindowRow: View {
     private var projected: Double? {
         switch forecast.verdict {
         case .makesIt(let projected): projected
-        case .runsOut: 100
+        case .runsOut, .tooEarly: 100
         default: nil
         }
     }
@@ -181,7 +181,7 @@ struct WindowRow: View {
         switch forecast.verdict {
         case .limitReached: .stop
         case .runsOut: .caution
-        case .makesIt, .learning, .stale, .reset: nil
+        case .makesIt, .tooEarly, .learning, .stale, .reset: nil
         }
     }
 }

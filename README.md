@@ -87,6 +87,7 @@ If you run more than one Claude Code or Codex account by giving each its own con
 | --- | --- |
 | **Makes it to reset, about 70% by then** | At your recent pace, you'll still have fuel when the window resets. |
 | **Runs out around 3:40p, 1h 20m early** | At your recent pace, you'll hit the limit before it resets. |
+| **Too early to call** | Your pace would run out before the reset, but you've used less than 10% of the limit. It becomes a warning, with alerts and exit code 2, from 10%. |
 | **Out until 5:00p** | The limit is used up. |
 | **Learning your pace** | Not enough readings yet. |
 | **Waiting for a reliable reading** | Reports are too old or contradict one another. Open the tool and use it to refresh its limits. |

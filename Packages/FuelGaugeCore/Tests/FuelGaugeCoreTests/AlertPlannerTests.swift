@@ -30,6 +30,13 @@ import Testing
         #expect(second.first?.title.hasPrefix("Claude Code's 5-hour limit runs out around") == true)
     }
 
+    @Test func underTenPercentUsedDoesNotAlert() {
+        let (_, state) = planner.plan([forecast(used: 8, perHour: 60)], state: .init(), now: now)
+        let next = forecast(used: 9, perHour: 60, readingOffset: 60)
+        let (alerts, _) = planner.plan([next], state: state, now: now.addingTimeInterval(60))
+        #expect(alerts.isEmpty)
+    }
+
     @Test func oneBurstDoesNotAlert() {
         let (_, state) = planner.plan([forecast(used: 40, perHour: 30)], state: .init(), now: now)
         let (alerts, _) = planner.plan([forecast(used: 40, perHour: 5)], state: state, now: now)

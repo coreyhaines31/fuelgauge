@@ -38,6 +38,24 @@ import Testing
         #expect(forecast.isShort)
     }
 
+    @Test func warnsFromExactlyTenPercentUsed() throws {
+        let below = [reading(0, minutesAgo: 15, resetsIn: 4.7), reading(9.9, minutesAgo: 0, resetsIn: 4.7)]
+        guard case .tooEarly = try #require(ForecastEngine.forecast(for: below, now: now)).verdict else {
+            Issue.record("expected tooEarly")
+            return
+        }
+        let at = [reading(0, minutesAgo: 15, resetsIn: 4.7), reading(10, minutesAgo: 0, resetsIn: 4.7)]
+        #expect(try #require(ForecastEngine.forecast(for: at, now: now)).isShort)
+    }
+
+    @Test func aRunOutTooEarlyToWarnAboutGivesOnlyTheDay() {
+        // Friday, January 15, 2027, 08:00 UTC.
+        #expect(ForecastText.roughTime(now.addingTimeInterval(5 * 3600), now: now, calendar: .utc) == "1p")
+        #expect(ForecastText.roughTime(now.addingTimeInterval(20 * 3600), now: now, calendar: .utc) == "Sat 4a")
+        #expect(ForecastText.roughTime(now.addingTimeInterval(3 * 86400), now: now, calendar: .utc) == "Mon")
+        #expect(ForecastText.roughTime(now.addingTimeInterval(8 * 86400), now: now, calendar: .utc) == "Jan 23")
+    }
+
     @Test func makesItAtASteadyPace() throws {
         let readings = [reading(10, minutesAgo: 60), reading(15, minutesAgo: 0)]
         let forecast = try #require(ForecastEngine.forecast(for: readings, now: now))
