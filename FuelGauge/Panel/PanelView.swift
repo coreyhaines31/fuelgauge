@@ -105,6 +105,7 @@ struct PanelView: View {
         case .limitReached: (.stop, "Limit reached")
         case .runsOut: (.caution, "Running short")
         case .makesIt: (.go, "Makes it")
+        case .tooEarly: (.off, "Too early")
         case .reset: (.off, "Reset")
         case .stale: (.off, "Needs a reading")
         case .learning, nil: (.off, "Learning")

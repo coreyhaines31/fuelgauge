@@ -128,11 +128,11 @@ final class AccountChecks {
         }
     }
 
-    // MARK: Claude's Fable allowance
+    // MARK: Claude's plan usage
 
-    /// Asks Claude Code for each account's Fable allowance once an hour, saves it as readings so it gets a
-    /// forecast, and keeps the answer for the planner and the command. Accounts take turns, at least 5 minutes
-    /// apart, so several accounts never stack their checks. `account` with `force` asks that one now.
+    /// Asks Claude Code for each account's weekly, 5-hour, and Fable usage once an hour, saves it as readings so
+    /// each gets a forecast, and keeps the answer for the planner and the command. Accounts take turns, at least
+    /// 5 minutes apart, so several accounts never stack their checks. `account` with `force` asks that one now.
     func refreshClaudeUsage(force: Bool, account chosen: Account?, accounts claudeAccounts: [Account],
                             tracked: Bool) {
         guard UserDefaults.standard.bool(forKey: ResetPreferences.claudeUsageEnabled), tracked else {

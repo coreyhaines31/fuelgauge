@@ -311,7 +311,7 @@ Claude Code · Weekly: Makes it to reset, about 86% by then
     "summary": "Runs out around 11:50a, 1h 30m early"
   }
 ]</code></pre>
-        <p><code>verdict</code> is one of <code>makes_it</code>, <code>runs_out</code>, <code>out</code>, <code>learning</code>, or <code>reset</code>. Exit code 2 means at least one limit is <code>runs_out</code> or <code>out</code>.</p>"""},
+        <p><code>verdict</code> is one of <code>makes_it</code>, <code>too_early</code> (under 10% used, so no warning yet), <code>runs_out</code>, <code>out</code>, <code>learning</code>, or <code>reset</code>. Exit code 2 means at least one limit is <code>runs_out</code> or <code>out</code>.</p>"""},
         {"id": "agents", "html": """
         <h2>Add it to CLAUDE.md or AGENTS.md</h2>
         <div class="prompt-box"><button type="button" class="copy" data-copy="agent-rule-cli">Copy</button><pre id="agent-rule-cli">{AGENT_RULE}</pre></div>

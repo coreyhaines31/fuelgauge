@@ -1,9 +1,21 @@
 import Foundation
 
-/// Claude's per-model weekly allowances, like Fable's, from the structured usage Claude Code answers its
-/// `get_usage` control request with. The status line doesn't carry them. Claude Code calls the request
-/// experimental, so anything unexpected reads as "nothing known" rather than as zero.
+/// Claude's plan usage from the structured answer Claude Code gives its `get_usage` control request: the weekly
+/// and 5-hour limits, so they don't wait for a status line reply, and per-model weekly allowances like Fable's,
+/// which the status line doesn't carry. Claude Code calls the request experimental, so anything unexpected reads
+/// as "nothing known" rather than as zero.
 public struct ClaudeUsage: Codable, Sendable, Equatable {
+    /// One plan-wide window, like the week.
+    public struct Window: Codable, Sendable, Equatable {
+        public let usedPercent: Double
+        public let resetsAt: Date
+
+        public init(usedPercent: Double, resetsAt: Date) {
+            self.usedPercent = usedPercent
+            self.resetsAt = resetsAt
+        }
+    }
+
     public struct ModelAllowance: Codable, Sendable, Equatable {
         /// The server's label, like "Fable".
         public let name: String
@@ -29,10 +41,16 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
 
     /// Empty when Claude answered and listed no per-model allowance for this account.
     public let models: [ModelAllowance]
+    /// The whole week, as Claude's usage page shows it. Nil when the answer wasn't fresh from Anthropic.
+    public let weekly: Window?
+    /// The 5-hour window. Nil when the plan has none, nothing was used in it, or the answer wasn't fresh.
+    public let fiveHour: Window?
     public let checkedAt: Date
 
-    public init(models: [ModelAllowance], checkedAt: Date) {
+    public init(models: [ModelAllowance], weekly: Window? = nil, fiveHour: Window? = nil, checkedAt: Date) {
         self.models = models
+        self.weekly = weekly
+        self.fiveHour = fiveHour
         self.checkedAt = checkedAt
     }
 
@@ -58,9 +76,18 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
         models.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
     }
 
-    /// One reading per allowance, for the store, so each one gets a forecast like any other limit.
+    /// One reading per window and allowance, for the store, so each one gets a forecast like any other limit.
+    /// The week and 5-hour window use the status line's limit names, so both sources feed one forecast and the
+    /// store keeps whichever reading is newer.
     public func readings(account: String? = nil) -> [Reading] {
-        models.map {
+        let plan = [("seven_day", 10080, weekly), ("five_hour", 300, fiveHour)]
+        let windows = plan.compactMap { limit, minutes, window in
+            window.map {
+                Reading(provider: .claude, limit: limit, windowMinutes: minutes, usedPercent: $0.usedPercent,
+                        resetsAt: $0.resetsAt, at: checkedAt, account: account)
+            }
+        }
+        return windows + models.map {
             Reading(provider: .claude, limit: $0.limit, windowMinutes: 10080, usedPercent: $0.usedPercent,
                     resetsAt: $0.resetsAt, at: checkedAt, account: account)
         }
@@ -70,7 +97,20 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
     public static func decode(_ data: Data, at now: Date = Date()) -> ClaudeUsage? {
         guard let response = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let limits = response["rate_limits"] as? [String: Any] else { return nil }
-        return ClaudeUsage(models: allowances(in: limits), checkedAt: now)
+        // Claude Code spreads Anthropic's usage body into `rate_limits`. When that fetch fails it answers from a
+        // copy saved up to an hour earlier and drops the `limits` rows, and this answer is stamped now, so it
+        // could hide a newer status line reading. Only a fresh body lists the plan-wide `weekly_all` row.
+        let rows = limits["limits"] as? [Any] ?? []
+        let fresh = rows.contains { ($0 as? [String: Any])?["kind"] as? String == "weekly_all" }
+        return ClaudeUsage(models: allowances(in: limits), weekly: fresh ? window(limits["seven_day"]) : nil,
+                           fiveHour: fresh ? window(limits["five_hour"]) : nil, checkedAt: now)
+    }
+
+    /// `{"utilization": 62, "resets_at": "…"}`. A window with nothing used yet may have no reset time.
+    private static func window(_ value: Any?) -> Window? {
+        guard let window = value as? [String: Any], let used = percent(window["utilization"]),
+              let resetsAt = date(window["resets_at"]) else { return nil }
+        return Window(usedPercent: used, resetsAt: resetsAt)
     }
 
     private static func allowances(in limits: [String: Any]) -> [ModelAllowance] {
