@@ -38,9 +38,11 @@ server.registerTool(
     title: "Usage limit forecast",
     description:
       "How much Claude Code, Codex, and Grok Bot usage is left, when each limit resets, and whether it lasts " +
-      "until then. Each limit has used_percent, resets_at, a verdict (makes_it, runs_out, out, learning, stale, reset), " +
+      "until then. Each limit has used_percent, resets_at, a verdict (makes_it, too_early, runs_out, out, " +
+      "learning, stale, reset), " +
       "a one-line summary, forecast_basis (recent or schedule), and runs_out_at when it won't last. " +
-      "session_runs_out_at is conditional on continuing the current session pace. Stale or learning means unknown. " +
+      "session_runs_out_at is conditional on continuing the current session pace. Stale or learning means unknown; " +
+      "too_early means under 10% is used, so no warning yet. " +
       "A limit with a model (like Fable) is that model's own weekly allowance inside Claude's week. " +
       "claude_resets lists the Claude limit resets the person recorded by hand (fable: refills Fable and gives back " +
       "what Fable used this week; weekly: resets the whole week), each with usable and expires_at, Fable's share " +
